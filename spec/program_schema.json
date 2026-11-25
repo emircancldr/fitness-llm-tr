@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "program_schema.json",
+  "title": "T1 program çıktısı",
+  "description": "Modelin iskelet + aday listelerinden ürettiği haftalık program. Yapısal kurallar burada; iskelete uyum, aday listesi dışı ID ve haftalık set sınırları validate.py'de kontrol edilir.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["program_name", "cycle_review", "rationale", "changes_from_previous", "days", "cardio_plan"],
+  "properties": {
+    "program_name": {
+      "type": "string", "minLength": 3, "maxLength": 80,
+      "description": "Kısa Türkçe program adı. Marka adı içermez."
+    },
+    "cycle_review": {
+      "type": ["string", "null"], "maxLength": 600,
+      "description": "Önceki döngünün değerlendirmesi. İlk döngüde null. Veri kalitesi düşükse bunu belirtir."
+    },
+    "rationale": {
+      "type": "string", "minLength": 20, "maxLength": 800,
+      "description": "Programın kişiye göre gerekçesi (hedef, seviye, kısıtlar)."
+    },
+    "changes_from_previous": {
+      "type": "array", "maxItems": 5,
+      "items": {"type": "string", "minLength": 5, "maxLength": 200},
+      "description": "Önceki programa göre değişiklikler ve nedenleri. İlk döngüde boş dizi."
+    },
+    "days": {
+      "type": "array", "minItems": 1, "maxItems": 7,
+      "description": "İskeletteki gün sayısı ve sırasıyla birebir aynı olmalı.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["day_label", "exercises"],
+        "properties": {
+          "day_label": {"type": "string", "minLength": 2, "maxLength": 80},
+          "exercises": {
+            "type": "array", "minItems": 3, "maxItems": 8,
+            "description": "İskeletteki slot sayısı kadar; her slot için o slotun aday listesinden bir ID.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["exercise_id", "sets", "reps", "weight_kg"],
+              "properties": {
+                "exercise_id": {"$ref": "#/$defs/exercise_id"},
+                "sets": {"type": "integer", "minimum": 2, "maximum": 5},
+                "reps": {"type": "integer", "minimum": 4, "maximum": 20},
+                "weight_kg": {
+                  "type": ["number", "null"], "minimum": 0, "maximum": 500,
+                  "description": "Sadece geçmiş performans verisi varsa, son gerçek yüke yakın (0,8-1,15 katı). Yoksa null."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cardio_plan": {
+      "type": "array", "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cardio_exercise_id", "schedule_label", "duration_min", "intensity", "notes"],
+        "properties": {
+          "cardio_exercise_id": {"$ref": "#/$defs/exercise_id"},
+          "schedule_label": {"type": "string", "minLength": 2, "maxLength": 80},
+          "duration_min": {"type": "integer", "minimum": 10, "maximum": 60},
+          "intensity": {"enum": ["zone2", "moderate", "interval", "recovery_walk"]},
+          "notes": {"type": "string", "maxLength": 180}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "exercise_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "spec/exercises.csv veya spec/cardio.csv içindeki kebab-case ID."
+    }
+  }
+}

@@ -1,0 +1,13 @@
+id,name_tr,modality,equipment,impact,tags,contraindicated_injuries
+treadmill-walk,Yürüyüş Bandı Yürüyüş,walking,treadmill,low,zone2|fat-loss|beginner,
+treadmill-incline-walk,Yürüyüş Bandı Eğimli Yürüyüş,walking,treadmill,low,zone2|incline|fat-loss,
+treadmill-run,Yürüyüş Bandı Koşu,running,treadmill,high,interval|conditioning,knee
+outdoor-walk,Açık Hava Yürüyüş,walking,none,low,recovery|zone2,
+outdoor-run,Açık Hava Koşu,running,none,high,running|conditioning,knee
+stationary-bike,Sabit Bisiklet,cycling,bike,low,zone2|low-impact,
+spinning-bike,Spinning Bike,cycling,bike,low,interval|hiit,
+elliptical,Eliptik,elliptical,elliptical,low,zone2|low-impact,
+rowing-machine,Kürek Ergometresi,rowing,rower,low,conditioning|interval,lower_back
+stair-climber,Stair Climber,stairs,stairs,high,fat-loss|legs,knee
+jump-rope,İp Atlama,jump_rope,other,high,hiit|coordination,knee
+assault-bike,Air Bike,hiit,bike,low,hiit|interval,

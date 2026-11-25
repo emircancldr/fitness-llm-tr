@@ -51,7 +51,7 @@ def main() -> None:
     rows.sort(key=lambda r: (r["muscle_group"], r["id"]))
     args.target.parent.mkdir(parents=True, exist_ok=True)
     with args.target.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=COLUMNS)
+        writer = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

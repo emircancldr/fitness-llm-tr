@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chat_response_schema.json",
+  "title": "T2 koç sohbeti cevabı",
+  "description": "Araç turundan sonraki son cevap. Program değişiklikleri yalnızca ÖNERİDİR; uygulama kullanıcı onayıyla yapılır. ID'lerin aktif programda/katalogda olması validate.py'de kontrol edilir.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reply", "intent", "requires_confirmation", "proposed_changes", "preview_summary"],
+  "properties": {
+    "reply": {
+      "type": "string", "minLength": 1, "maxLength": 1500,
+      "description": "Kullanıcıya Türkçe cevap. 'Ekledim / güncelledim / uyguladım' gibi uygulanmış iddiası içermez."
+    },
+    "intent": {
+      "enum": ["general_reply", "revision_suggestion", "clarification_needed"]
+    },
+    "requires_confirmation": {
+      "type": "boolean",
+      "description": "Yalnızca intent = revision_suggestion ve en az bir öneri varken true."
+    },
+    "proposed_changes": {
+      "type": "array", "maxItems": 6,
+      "description": "Gün başına en fazla bir değişiklik.",
+      "items": {"oneOf": [{"$ref": "#/$defs/swap_exercise"}, {"$ref": "#/$defs/replace_day_exercises"}]}
+    },
+    "preview_summary": {
+      "type": ["string", "null"], "maxLength": 240,
+      "description": "Öneri kartı için tek cümlelik özet; öneri yoksa null."
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"intent": {"const": "revision_suggestion"}}},
+      "then": {
+        "properties": {
+          "proposed_changes": {"minItems": 1},
+          "requires_confirmation": {"const": true}
+        }
+      },
+      "else": {
+        "properties": {
+          "proposed_changes": {"maxItems": 0},
+          "requires_confirmation": {"const": false}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "exercise_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "swap_exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "day_id", "remove_exercise_id", "add_exercise_id", "reason"],
+      "properties": {
+        "type": {"const": "swap_exercise"},
+        "day_id": {"type": "string", "minLength": 1},
+        "remove_exercise_id": {"$ref": "#/$defs/exercise_id"},
+        "add_exercise_id": {"$ref": "#/$defs/exercise_id"},
+        "reason": {"type": "string", "minLength": 5, "maxLength": 200}
+      }
+    },
+    "replace_day_exercises": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "day_id", "next_exercise_ids", "reason"],
+      "properties": {
+        "type": {"const": "replace_day_exercises"},
+        "day_id": {"type": "string", "minLength": 1},
+        "next_exercise_ids": {
+          "type": "array", "minItems": 3, "maxItems": 8, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/exercise_id"}
+        },
+        "reason": {"type": "string", "minLength": 5, "maxLength": 200}
+      }
+    }
+  }
+}

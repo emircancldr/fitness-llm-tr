@@ -1,32 +1,32 @@
 id,name,muscle_group,secondary_muscles,equipment,is_compound,category,tracking_mode,equipment_options,search_terms_tr,contraindicated_injuries
 assisted-pull-up,Assisted Pull-Up (Machine),back,,machine,true,pull,unsupported,machine,,
-back-extension,Back Extension,back,,bodyweight,true,pull,bodyweight_reps,back_extension_bench,,
-barbell-bent-over-row,Barbell Bent-Over Row,back,,barbell,true,pull,load_reps,barbell,,
-barbell-deadlift,Barbell Deadlift,back,,barbell,true,pull,load_reps,barbell,ölü kaldırış,
+back-extension,Back Extension,back,,bodyweight,true,pull,bodyweight_reps,back_extension_bench,,lower_back
+barbell-bent-over-row,Barbell Bent-Over Row,back,,barbell,true,pull,load_reps,barbell,,lower_back
+barbell-deadlift,Barbell Deadlift,back,,barbell,true,pull,load_reps,barbell,ölü kaldırış,lower_back
 barbell-shrug,Barbell Shrug,back,,barbell,false,pull,load_reps,barbell,,
 barbell-shrug-behind-the-back,Barbell Shrug Behind the Back,back,,barbell,false,pull,load_reps,barbell,,
-barbell-sumo-deadlift,Barbell Sumo Deadlift,back,,barbell,true,pull,load_reps,barbell,,
-bent-arm-barbell-pullover,Bent-Arm Barbell Pullover,back,,barbell,false,pull,load_reps,barbell+bench,,
+barbell-sumo-deadlift,Barbell Sumo Deadlift,back,,barbell,true,pull,load_reps,barbell,,lower_back
+bent-arm-barbell-pullover,Bent-Arm Barbell Pullover,back,,barbell,false,pull,load_reps,barbell+bench,,shoulder
 cable-shrugs,Cable Shrug,back,,cable,false,pull,load_reps,cable,,
 chin-up,Chin-Up,back,,bodyweight,true,pull,bodyweight_reps,pullup_bar,ters tutuş barfiks,
-clean-and-jerk,Clean and Jerk,back,,barbell,true,legs,load_reps,barbell,,
-clean-barbell,Clean (Barbell),back,,barbell,true,legs,load_reps,barbell,,
-clean-shrug,Clean Shrug,back,,barbell,true,pull,load_reps,barbell,,
+clean-and-jerk,Clean and Jerk,back,,barbell,true,legs,load_reps,barbell,,knee|lower_back|shoulder|wrist
+clean-barbell,Clean (Barbell),back,,barbell,true,legs,load_reps,barbell,,knee|lower_back|wrist
+clean-shrug,Clean Shrug,back,,barbell,true,pull,load_reps,barbell,,lower_back
 close-grip-front-lat-pulldown,Close-Grip Lat Pulldown,back,,cable,true,pull,load_reps,cable,,
-deficit-deadlift,Deficit Deadlift,back,,barbell,true,pull,load_reps,barbell+step,,
-dumbbell-bent-over-row-neutral-grip,Neutral Grip Dumbbell Bent-Over Row,back,biceps,dumbbell,true,pull,load_reps,dumbbell,,
-dumbbell-clean,Dumbbell Clean,back,,dumbbell,true,pull,load_reps,dumbbell,,
-dumbbell-deadlift,Dumbbell Deadlift,back,,dumbbell,true,pull,load_reps,dumbbell,,
+deficit-deadlift,Deficit Deadlift,back,,barbell,true,pull,load_reps,barbell+step,,lower_back
+dumbbell-bent-over-row-neutral-grip,Neutral Grip Dumbbell Bent-Over Row,back,biceps,dumbbell,true,pull,load_reps,dumbbell,,lower_back
+dumbbell-clean,Dumbbell Clean,back,,dumbbell,true,pull,load_reps,dumbbell,,lower_back|wrist
+dumbbell-deadlift,Dumbbell Deadlift,back,,dumbbell,true,pull,load_reps,dumbbell,,lower_back
 dumbbell-incline-row,Incline Dumbbell Row,back,,dumbbell,true,pull,load_reps,dumbbell+bench,,
 dumbbell-row,Dumbbell Row,back,,dumbbell,true,pull,load_reps,dumbbell+bench,tek kol dumbbell row,
 dumbbell-shrug,Dumbbell Shrug,back,,dumbbell,false,pull,load_reps,dumbbell,,
-good-morning,Good Morning,back,,barbell,true,pull,load_reps,barbell+rack,,
-hang-clean,Hang Clean,back,,barbell,true,pull,load_reps,barbell,,
-hang-snatch,Hang Snatch,back,,barbell,true,pull,load_reps,barbell,,
+good-morning,Good Morning,back,,barbell,true,pull,load_reps,barbell+rack,,lower_back
+hang-clean,Hang Clean,back,,barbell,true,pull,load_reps,barbell,,knee|lower_back|wrist
+hang-snatch,Hang Snatch,back,,barbell,true,pull,load_reps,barbell,,knee|lower_back|shoulder|wrist
 incline-bench-pull,Incline Bench Pull,back,,barbell,true,pull,load_reps,barbell+bench,,
 kettlebell-one-arm-row,One-Arm Kettlebell Row,back,biceps,kettlebell,true,pull,load_reps,kettlebell,tek kol çekiş,
-kettlebell-snatch,Kettlebell Snatch,back,,kettlebell,true,legs,load_reps,kettlebell,,
-kettlebell-sumo-high-pull,Kettlebell Sumo High Pull,back,shoulders|legs,kettlebell,true,pull,load_reps,kettlebell,,
+kettlebell-snatch,Kettlebell Snatch,back,,kettlebell,true,legs,load_reps,kettlebell,,lower_back|shoulder|wrist
+kettlebell-sumo-high-pull,Kettlebell Sumo High Pull,back,shoulders|legs,kettlebell,true,pull,load_reps,kettlebell,,lower_back|shoulder
 kneeling-high-pulley-row,Kneeling High Pulley Row,back,biceps,cable,true,pull,load_reps,cable,,
 lat-pulldown-neutral-grip,Lat Pulldown (Neutral Grip),back,,machine,true,pull,load_reps,machine,,
 lat-pulldown-underhand-grip,Lat Pulldown (Underhand Grip),back,,machine,true,pull,load_reps,machine,,
@@ -37,46 +37,46 @@ lying-neck-curl,Lying Neck Curl,back,,bodyweight,false,pull,bodyweight_reps,benc
 lying-neck-extension,Lying Neck Extension,back,,bodyweight,false,pull,bodyweight_reps,bench,,
 lying-t-bar-row,Lying T-Bar Row,back,,machine,true,pull,load_reps,machine,,
 machine-row,Machine Row,back,,machine,true,pull,load_reps,machine,,
-muscle-up-bar,Muscle-Up (Bar),back,,bodyweight,true,pull,bodyweight_reps,pullup_bar,,
+muscle-up-bar,Muscle-Up (Bar),back,,bodyweight,true,pull,bodyweight_reps,pullup_bar,,shoulder
 neck-bridge,Neck Bridge (Prone),back,,bodyweight,true,pull,unsupported,none,,
 neck-bridge-supine,Neck Bridge (Supine),back,,bodyweight,true,pull,unsupported,none,,
 neutral-grip-pull-up,Neutral Grip Pull-Up,back,,bodyweight,true,pull,bodyweight_reps,pullup_bar,,
 one-arm-cable-row,One-Arm Cable Row,back,,cable,true,pull,load_reps,cable,,
-one-arm-landmine-row,One-Arm Landmine Row,back,biceps,barbell,true,pull,load_reps,barbell+landmine,,
+one-arm-landmine-row,One-Arm Landmine Row,back,biceps,barbell,true,pull,load_reps,barbell+landmine,,lower_back
 one-arm-lat-pulldown,One-Arm Lat Pulldown,back,,machine,true,pull,load_reps,machine,,
-pendlay-row,Pendlay Row,back,,barbell,true,pull,load_reps,barbell,,
-power-clean,Power Clean,back,,barbell,true,legs,load_reps,barbell,,
-power-snatch,Power Snatch,back,,barbell,true,legs,load_reps,barbell,,
+pendlay-row,Pendlay Row,back,,barbell,true,pull,load_reps,barbell,,lower_back
+power-clean,Power Clean,back,,barbell,true,legs,load_reps,barbell,,knee|lower_back|wrist
+power-snatch,Power Snatch,back,,barbell,true,legs,load_reps,barbell,,knee|lower_back|shoulder|wrist
 pull-up,Pull-Up,back,,bodyweight,true,pull,bodyweight_reps,pullup_bar,barfiks,
-rack-pull,Rack Pull,back,,barbell,true,pull,load_reps,barbell+rack,,
-renegade-row,Renegade Row,back,,dumbbell,true,pull,load_reps,dumbbell,,
-reverse-grip-bent-over-rows,Reverse Grip Bent-Over Row,back,,barbell,true,pull,load_reps,barbell,,
+rack-pull,Rack Pull,back,,barbell,true,pull,load_reps,barbell+rack,,lower_back
+renegade-row,Renegade Row,back,,dumbbell,true,pull,load_reps,dumbbell,,wrist
+reverse-grip-bent-over-rows,Reverse Grip Bent-Over Row,back,,barbell,true,pull,load_reps,barbell,,lower_back
 seal-row,Seal Row,back,,barbell,true,pull,load_reps,barbell+bench,,
 seated-cable-row,Seated Cable Row,back,,cable,true,pull,load_reps,cable+bench,,
-seated-good-mornings,Seated Good Morning,back,,barbell,true,legs,load_reps,barbell+bench+rack,,
+seated-good-mornings,Seated Good Morning,back,,barbell,true,legs,load_reps,barbell+bench+rack,,lower_back
 shotgun-row,Shotgun Row,back,,cable,true,pull,load_reps,cable,,
-smith-machine-bent-over-row,Smith Machine Bent-Over Row,back,,smith,true,pull,load_reps,smith,,
-snatch-barbell,Snatch (Barbell),back,,barbell,true,legs,load_reps,barbell,,
-snatch-pull,Snatch Pull,back,,barbell,true,pull,load_reps,barbell,,
-snatch-shrug,Snatch Shrug,back,,barbell,true,pull,load_reps,barbell,,
-stiff-leg-good-morning,Stiff-Leg Good Morning,back,legs|glutes,barbell,true,pull,load_reps,barbell+rack,,
+smith-machine-bent-over-row,Smith Machine Bent-Over Row,back,,smith,true,pull,load_reps,smith,,lower_back
+snatch-barbell,Snatch (Barbell),back,,barbell,true,legs,load_reps,barbell,,knee|lower_back|shoulder|wrist
+snatch-pull,Snatch Pull,back,,barbell,true,pull,load_reps,barbell,,lower_back
+snatch-shrug,Snatch Shrug,back,,barbell,true,pull,load_reps,barbell,,lower_back
+stiff-leg-good-morning,Stiff-Leg Good Morning,back,legs|glutes,barbell,true,pull,load_reps,barbell+rack,,lower_back
 straight-arm-pulldown,Straight-Arm Pulldown,back,,cable,false,pull,load_reps,cable,,
-superman,Superman,back,,bodyweight,false,pull,bodyweight_reps,none,,
-t-bar-row,T-Bar Row,back,,barbell,true,pull,load_reps,barbell+landmine,,
-trap-bar-deadlift,Trap Bar Deadlift,back,,barbell,true,pull,load_reps,trap_bar,,
-two-arm-kettlebell-row,Two-Arm Kettlebell Row,back,biceps,kettlebell,true,pull,load_reps,kettlebell,,
-wide-grip-pulldown-behind-the-neck,Wide-Grip Pulldown Behind The Neck,back,,cable,true,pull,load_reps,cable,,
-barbell-curl,Barbell Curl,biceps,,barbell,false,pull,load_reps,barbell,,
+superman,Superman,back,,bodyweight,false,pull,bodyweight_reps,none,,lower_back
+t-bar-row,T-Bar Row,back,,barbell,true,pull,load_reps,barbell+landmine,,lower_back
+trap-bar-deadlift,Trap Bar Deadlift,back,,barbell,true,pull,load_reps,trap_bar,,lower_back
+two-arm-kettlebell-row,Two-Arm Kettlebell Row,back,biceps,kettlebell,true,pull,load_reps,kettlebell,,lower_back
+wide-grip-pulldown-behind-the-neck,Wide-Grip Pulldown Behind The Neck,back,,cable,true,pull,load_reps,cable,,shoulder
+barbell-curl,Barbell Curl,biceps,,barbell,false,pull,load_reps,barbell,,wrist
 barbell-preacher-curl,Barbell Preacher Curl,biceps,,barbell,false,pull,load_reps,barbell+preacher_bench,,
 bayesian-curl,Bayesian Curl,biceps,,cable,false,pull,load_reps,cable,,
 bodyweight-bicep-curl,Bodyweight Bicep Curl,biceps,,bodyweight,false,pull,bodyweight_reps,anchor,,
 cable-curl,Cable Curl (Bar),biceps,,cable,false,pull,load_reps,cable,,
 cable-preacher-curl,Cable Preacher Curl,biceps,,cable,false,pull,load_reps,cable+preacher_bench,,
 cable-rope-hammer-curl,Cable Rope Hammer Curl,biceps,,cable,false,pull,load_reps,cable,,
-close-grip-barbell-curl,Close-Grip Barbell Curl,biceps,,barbell,false,pull,load_reps,barbell,,
+close-grip-barbell-curl,Close-Grip Barbell Curl,biceps,,barbell,false,pull,load_reps,barbell,,wrist
 concentration-curl,Concentration Curl,biceps,,dumbbell,false,pull,load_reps,dumbbell+bench,,
 cross-body-hammer-curl,Cross-Body Hammer Curl,biceps,,dumbbell,false,pull,load_reps,dumbbell,,
-drag-curl,Drag Curl,biceps,,barbell,false,pull,load_reps,barbell,,
+drag-curl,Drag Curl,biceps,,barbell,false,pull,load_reps,barbell,,wrist
 dumbbell-alternate-bicep-curl,Dumbbell Alternating Curl,biceps,,dumbbell,false,pull,load_reps,dumbbell,,
 dumbbell-curl,Dumbbell Curl,biceps,,dumbbell,false,pull,load_reps,dumbbell,,
 dumbbell-preacher-curl,Dumbbell Preacher Curl,biceps,,dumbbell,false,pull,load_reps,dumbbell+preacher_bench,,
@@ -90,30 +90,30 @@ machine-bicep-curl,Machine Bicep Curl,biceps,,machine,false,pull,load_reps,machi
 machine-preacher-curl,Machine Preacher Curl,biceps,,machine,false,pull,load_reps,machine,,
 overhead-cable-curl,Overhead Cable Curl,biceps,,cable,false,pull,load_reps,cable,,
 preacher-hammer-curl,Preacher Hammer Curl,biceps,forearms,dumbbell,false,pull,load_reps,dumbbell+preacher_bench,,
-reverse-barbell-curl,Reverse Barbell Curl,biceps,,barbell,false,pull,load_reps,barbell,,
+reverse-barbell-curl,Reverse Barbell Curl,biceps,,barbell,false,pull,load_reps,barbell,,wrist
 reverse-cable-curl,Reverse Cable Curl,biceps,,cable,false,pull,load_reps,cable,,
 reverse-dumbbell-curl,Reverse Dumbbell Curl,biceps,,dumbbell,false,pull,load_reps,dumbbell,,
 seated-dumbbell-curl,Seated Dumbbell Curl,biceps,,dumbbell,false,pull,load_reps,dumbbell+bench,,
 spider-curl,Spider Curl,biceps,,dumbbell,false,pull,load_reps,dumbbell+bench,,
 standing-one-arm-cable-curl,Standing One-Arm Cable Curl,biceps,,cable,false,pull,load_reps,cable,,
-wide-grip-barbell-curl,Wide-Grip Barbell Curl,biceps,,barbell,false,pull,load_reps,barbell,,
+wide-grip-barbell-curl,Wide-Grip Barbell Curl,biceps,,barbell,false,pull,load_reps,barbell,,wrist
 zottman-curl,Zottman Curl,biceps,,dumbbell,false,pull,load_reps,dumbbell,,
 barbell-bench-press,Barbell Bench Press,chest,,barbell,true,push,load_reps,barbell+bench+rack,,
 barbell-decline-bench-press,Barbell Decline Bench Press,chest,,barbell,true,push,load_reps,barbell+bench+rack,,
 barbell-floor-press,Barbell Floor Press,chest,,barbell,true,push,load_reps,barbell,,
 barbell-incline-bench-press,Barbell Incline Bench Press,chest,,barbell,true,push,load_reps,barbell+bench+rack,,
 barbell-reverse-grip-bench-press,Barbell Reverse Grip Bench Press,chest,,barbell,true,push,load_reps,barbell+bench+rack,,
-barbell-wide-grip-bench-press,Wide-Grip Barbell Bench Press,chest,shoulders|triceps,barbell,true,push,load_reps,barbell+bench+rack,,
-bent-arm-dumbbell-pullover,Bent-Arm Dumbbell Pullover,chest,,dumbbell,false,push,load_reps,dumbbell+bench,,
+barbell-wide-grip-bench-press,Wide-Grip Barbell Bench Press,chest,shoulders|triceps,barbell,true,push,load_reps,barbell+bench+rack,,shoulder
+bent-arm-dumbbell-pullover,Bent-Arm Dumbbell Pullover,chest,,dumbbell,false,push,load_reps,dumbbell+bench,,shoulder
 board-press,Board Press,chest,,barbell,true,push,load_reps,barbell+bench+rack+board,,
 cable-chest-fly,Cable Chest Fly,chest,,cable,false,push,load_reps,cable,,
 cable-chest-press,Cable Chest Press,chest,,cable,true,push,load_reps,cable,,
-clap-push-up,Clap Push-Up,chest,,bodyweight,true,push,bodyweight_reps,none,,
+clap-push-up,Clap Push-Up,chest,,bodyweight,true,push,bodyweight_reps,none,,shoulder|wrist
 decline-dumbbell-flyes,Decline Dumbbell Fly,chest,,dumbbell,false,push,load_reps,dumbbell+bench,,
-decline-push-up,Decline Push-Up,chest,,bodyweight,true,push,bodyweight_reps,step,,
+decline-push-up,Decline Push-Up,chest,,bodyweight,true,push,bodyweight_reps,step,,wrist
 decline-smith-press,Smith Machine Decline Press,chest,,smith,true,push,load_reps,smith+bench,,
-dip-parallel-bars,Dip (Parallel Bars),chest,,bodyweight,true,push,bodyweight_reps,dip_bars,,
-dumbbell-around-the-world,Dumbbell Around the World,chest,shoulders,dumbbell,false,push,load_reps,dumbbell+bench,,
+dip-parallel-bars,Dip (Parallel Bars),chest,,bodyweight,true,push,bodyweight_reps,dip_bars,,shoulder|wrist
+dumbbell-around-the-world,Dumbbell Around the World,chest,shoulders,dumbbell,false,push,load_reps,dumbbell+bench,,shoulder
 dumbbell-bench-press,Dumbbell Bench Press,chest,,dumbbell,true,push,load_reps,dumbbell+bench,,
 dumbbell-bench-press-with-neutral-grip,Neutral Grip Dumbbell Bench Press,chest,,dumbbell,true,push,load_reps,dumbbell+bench,,
 dumbbell-decline-bench-press,Dumbbell Decline Bench Press,chest,,dumbbell,true,push,load_reps,dumbbell+bench,,
@@ -124,9 +124,9 @@ flat-bench-cable-fly,Flat Bench Cable Fly,chest,,cable,false,push,load_reps,cabl
 incline-cable-flye,Incline Cable Fly,chest,,cable,false,push,load_reps,cable+bench,,
 incline-dumbbell-flyes,Incline Dumbbell Fly,chest,,dumbbell,false,push,load_reps,dumbbell+bench,,
 incline-neutral-grip-dumbbell-press,Incline Neutral Grip Dumbbell Press,chest,shoulders|triceps,dumbbell,true,push,load_reps,dumbbell+bench,,
-incline-push-up,Incline Push-Up,chest,,bodyweight,true,push,bodyweight_reps,step,,
+incline-push-up,Incline Push-Up,chest,,bodyweight,true,push,bodyweight_reps,step,,wrist
 kettlebell-one-arm-floor-press,One-Arm Kettlebell Floor Press,chest,triceps,kettlebell,true,push,load_reps,kettlebell,tek kol yer press,
-kneeling-push-up,Kneeling Push-Up,chest,,bodyweight,true,push,bodyweight_reps,none,,
+kneeling-push-up,Kneeling Push-Up,chest,,bodyweight,true,push,bodyweight_reps,none,,wrist
 leverage-decline-chest-press,Machine Decline Chest Press,chest,,machine,true,push,load_reps,machine,,
 low-cable-crossover,Low Cable Crossover,chest,,cable,false,push,load_reps,cable,,
 machine-chest-press,Machine Chest Press,chest,,machine,true,push,load_reps,machine,,
@@ -134,239 +134,239 @@ machine-incline-chest-press,Machine Incline Chest Press,chest,,machine,true,push
 one-arm-dumbbell-bench-press,One-Arm Dumbbell Bench Press,chest,core|triceps,dumbbell,true,push,load_reps,dumbbell+bench,,
 pec-deck-fly,Pec Deck Fly,chest,,machine,false,push,load_reps,machine,,
 pin-press,Pin Press,chest,,barbell,true,push,load_reps,barbell+rack,,
-push-up,Push-Up,chest,,bodyweight,true,push,bodyweight_reps,none,şınav|pushup,
+push-up,Push-Up,chest,,bodyweight,true,push,bodyweight_reps,none,şınav|pushup,wrist
 single-arm-cable-crossover,Single-Arm Cable Crossover,chest,,cable,false,push,load_reps,cable,,
-single-arm-pushup,Single-Arm Push-Up,chest,,bodyweight,true,push,bodyweight_reps,none,,
+single-arm-pushup,Single-Arm Push-Up,chest,,bodyweight,true,push,bodyweight_reps,none,,wrist
 smith-machine-bench-press,Smith Machine Bench Press,chest,,smith,true,push,load_reps,smith+bench,,
 smith-machine-incline-bench-press,Smith Machine Incline Bench Press,chest,,smith,true,push,load_reps,smith+bench,,
 smith-machine-reverse-grip-bench-press,Smith Machine Reverse Grip Bench Press,chest,,smith,true,push,load_reps,smith+bench,,
 standing-cable-chest-press,Standing Cable Chest Press,chest,,cable,true,push,load_reps,cable,,
-straight-arm-dumbbell-pullover,Straight-Arm Dumbbell Pullover,chest,,dumbbell,false,pull,load_reps,dumbbell+bench,,
-wide-grip-push-up,Wide-Grip Push-Up,chest,,bodyweight,true,push,bodyweight_reps,none,geniş şınav|wide pushup,
-ab-wheel-rollout,Ab Wheel Rollout,core,,bodyweight,true,core,bodyweight_reps,ab_wheel,,
+straight-arm-dumbbell-pullover,Straight-Arm Dumbbell Pullover,chest,,dumbbell,false,pull,load_reps,dumbbell+bench,,shoulder
+wide-grip-push-up,Wide-Grip Push-Up,chest,,bodyweight,true,push,bodyweight_reps,none,geniş şınav|wide pushup,wrist
+ab-wheel-rollout,Ab Wheel Rollout,core,,bodyweight,true,core,bodyweight_reps,ab_wheel,,lower_back
 alternate-heel-touch,Alternate Heel Touchers,core,,bodyweight,false,core,bodyweight_reps,none,topuk dokunuşu,
-barbell-ab-rollout,Barbell Ab Rollout,core,,barbell,true,core,load_reps,barbell,,
-barbell-side-bend,Barbell Side Bend,core,,barbell,false,core,load_reps,barbell,,
+barbell-ab-rollout,Barbell Ab Rollout,core,,barbell,true,core,load_reps,barbell,,lower_back
+barbell-side-bend,Barbell Side Bend,core,,barbell,false,core,load_reps,barbell,,lower_back
 bicycle-crunch,Bicycle Crunch,core,,bodyweight,false,core,bodyweight_reps,none,,
 cable-crunch,Cable Crunch,core,,cable,false,core,load_reps,cable,,
 cable-reverse-crunch,Cable Reverse Crunch,core,,cable,false,core,load_reps,cable,,
-cable-russian-twist,Cable Russian Twist,core,,cable,true,core,load_reps,cable,,
-cable-side-bend,Cable Side Bend,core,,cable,false,core,load_reps,cable,,
+cable-russian-twist,Cable Russian Twist,core,,cable,true,core,load_reps,cable,,lower_back
+cable-side-bend,Cable Side Bend,core,,cable,false,core,load_reps,cable,,lower_back
 cable-woodchop-high-to-low,Cable Woodchop (High to Low),core,,cable,true,core,load_reps,cable,,
 cable-woodchop-horizontal,Cable Woodchop (Horizontal),core,,cable,true,core,load_reps,cable,,
 cable-woodchop-low-to-high,Cable Woodchop (Low to High),core,,cable,true,core,load_reps,cable,,
 captain-s-chair-knee-raise,Captain's Chair Knee Raise,core,,bodyweight,false,core,bodyweight_reps,dip_bars,,
-captain-s-chair-leg-raise,Captain's Chair Leg Raise,core,,bodyweight,false,core,bodyweight_reps,dip_bars,,
+captain-s-chair-leg-raise,Captain's Chair Leg Raise,core,,bodyweight,false,core,bodyweight_reps,dip_bars,,lower_back
 cross-body-crunch,Cross-Body Crunch,core,,bodyweight,false,core,bodyweight_reps,none,,
 crunch,Crunch,core,,bodyweight,false,core,bodyweight_reps,none,mekik|karın sıkıştırma,
 dead-bug,Dead Bug,core,,bodyweight,false,core,bodyweight_reps,none,,
 decline-crunch,Decline Crunch,core,,bodyweight,false,core,bodyweight_reps,bench,,
 decline-oblique-crunch,Decline Oblique Crunch,core,,bodyweight,false,core,bodyweight_reps,bench,,
 decline-reverse-crunch,Decline Reverse Crunch,core,,bodyweight,true,core,bodyweight_reps,bench,,
-dragon-flag,Dragon Flag,core,,bodyweight,true,core,bodyweight_reps,bench,,
-dumbbell-side-bend,Dumbbell Side Bend,core,,dumbbell,false,core,load_reps,dumbbell,,
-flutter-kicks,Flutter Kicks,core,,bodyweight,false,core,bodyweight_reps,none,,
-frog-sit-up,Frog Sit-Ups,core,,bodyweight,false,core,bodyweight_reps,none,kelebek mekik,
+dragon-flag,Dragon Flag,core,,bodyweight,true,core,bodyweight_reps,bench,,lower_back
+dumbbell-side-bend,Dumbbell Side Bend,core,,dumbbell,false,core,load_reps,dumbbell,,lower_back
+flutter-kicks,Flutter Kicks,core,,bodyweight,false,core,bodyweight_reps,none,,lower_back
+frog-sit-up,Frog Sit-Ups,core,,bodyweight,false,core,bodyweight_reps,none,kelebek mekik,lower_back
 hanging-knee-raise,Hanging Knee Raise,core,,bodyweight,false,core,bodyweight_reps,pullup_bar,,
-hanging-leg-raise,Hanging Leg Raise,core,,bodyweight,false,core,bodyweight_reps,pullup_bar,,
-jackknife-sit-up,Jackknife Sit-Up,core,,bodyweight,true,core,bodyweight_reps,none,,
-kettlebell-windmill,Kettlebell Windmill,core,shoulders,kettlebell,true,core,load_reps,kettlebell,,
+hanging-leg-raise,Hanging Leg Raise,core,,bodyweight,false,core,bodyweight_reps,pullup_bar,,lower_back
+jackknife-sit-up,Jackknife Sit-Up,core,,bodyweight,true,core,bodyweight_reps,none,,lower_back
+kettlebell-windmill,Kettlebell Windmill,core,shoulders,kettlebell,true,core,load_reps,kettlebell,,lower_back
 landmine-rotation,Landmine Rotation,core,,barbell,true,core,load_reps,barbell+landmine,,
 lying-leg-pull-in,Lying Leg Pull-In,core,,bodyweight,true,core,bodyweight_reps,none,,
-lying-leg-raise,Lying Leg Raise,core,,bodyweight,false,core,bodyweight_reps,none,,
+lying-leg-raise,Lying Leg Raise,core,,bodyweight,false,core,bodyweight_reps,none,,lower_back
 machine-crunch,Machine Crunch,core,,machine,false,core,load_reps,machine,,
 oblique-crunches,Oblique Crunch,core,,bodyweight,false,core,bodyweight_reps,none,,
 overhead-crunch,Crunch - Hands Overhead,core,,bodyweight,false,core,bodyweight_reps,none,kollar baş üstünde mekik,
 pallof-press,Pallof Press,core,,cable,false,core,load_reps,cable,,
 plank,Plank,core,,bodyweight,false,core,unsupported,none,plank|karın tutuşu,
 reverse-crunch,Reverse Crunch,core,,bodyweight,false,core,bodyweight_reps,none,,
-russian-twist,Russian Twist,core,,bodyweight,false,core,bodyweight_reps,none,,
+russian-twist,Russian Twist,core,,bodyweight,false,core,bodyweight_reps,none,,lower_back
 seated-cable-crunch,Seated Cable Crunch,core,,cable,false,core,load_reps,cable+bench,,
 seated-leg-pull-in,Seated Leg Pull-In,core,,bodyweight,true,core,bodyweight_reps,bench,,
 side-plank,Side Plank,core,,bodyweight,false,core,unsupported,none,,
-sit-up,Sit-Up,core,,bodyweight,false,core,bodyweight_reps,none,mekik,
+sit-up,Sit-Up,core,,bodyweight,false,core,bodyweight_reps,none,mekik,lower_back
 standing-cable-crunch,Standing Cable Crunch,core,,cable,false,core,load_reps,cable,,
-v-up,V-Up,core,,bodyweight,false,core,bodyweight_reps,none,,
-barbell-wrist-curl,Barbell Wrist Curl,forearms,,barbell,false,pull,load_reps,barbell,,
-barbell-wrist-curl-behind-the-back,Barbell Wrist Curl Behind the Back,forearms,,barbell,false,pull,load_reps,barbell,,
-barbell-wrist-extension,Barbell Wrist Extension,forearms,,barbell,false,pull,load_reps,barbell,,
-cable-wrist-curl,Cable Wrist Curl,forearms,,cable,false,pull,load_reps,cable,,
-dumbbell-pronation,Dumbbell Pronation,forearms,,dumbbell,false,pull,load_reps,dumbbell+bench,,
-dumbbell-supination,Dumbbell Supination,forearms,,dumbbell,false,pull,load_reps,dumbbell+bench,,
-dumbbell-wrist-curl,Dumbbell Wrist Curl,forearms,,dumbbell,false,pull,load_reps,dumbbell,,
-dumbbell-wrist-extension,Dumbbell Wrist Extension,forearms,,dumbbell,false,pull,load_reps,dumbbell,,
+v-up,V-Up,core,,bodyweight,false,core,bodyweight_reps,none,,lower_back
+barbell-wrist-curl,Barbell Wrist Curl,forearms,,barbell,false,pull,load_reps,barbell,,wrist
+barbell-wrist-curl-behind-the-back,Barbell Wrist Curl Behind the Back,forearms,,barbell,false,pull,load_reps,barbell,,wrist
+barbell-wrist-extension,Barbell Wrist Extension,forearms,,barbell,false,pull,load_reps,barbell,,wrist
+cable-wrist-curl,Cable Wrist Curl,forearms,,cable,false,pull,load_reps,cable,,wrist
+dumbbell-pronation,Dumbbell Pronation,forearms,,dumbbell,false,pull,load_reps,dumbbell+bench,,wrist
+dumbbell-supination,Dumbbell Supination,forearms,,dumbbell,false,pull,load_reps,dumbbell+bench,,wrist
+dumbbell-wrist-curl,Dumbbell Wrist Curl,forearms,,dumbbell,false,pull,load_reps,dumbbell,,wrist
+dumbbell-wrist-extension,Dumbbell Wrist Extension,forearms,,dumbbell,false,pull,load_reps,dumbbell,,wrist
 farmer-s-walk,Farmer's Walk,forearms,,dumbbell,true,pull,unsupported,dumbbell,,
-finger-curls,Finger Curls,forearms,,barbell,false,pull,load_reps,barbell,,
-gripper,Gripper,forearms,,machine,false,pull,load_reps,gripper,,
-wrist-roller,Wrist Roller,forearms,,dumbbell,false,pull,unsupported,wrist_roller,,
+finger-curls,Finger Curls,forearms,,barbell,false,pull,load_reps,barbell,,wrist
+gripper,Gripper,forearms,,machine,false,pull,load_reps,gripper,,wrist
+wrist-roller,Wrist Roller,forearms,,dumbbell,false,pull,unsupported,wrist_roller,,wrist
 band-hip-extension,Band Hip Extension,glutes,,band,false,legs,load_reps,band+anchor,,
 band-monster-walk,Band Monster Walk,glutes,,band,false,legs,load_reps,band,,
 barbell-glute-bridge,Barbell Glute Bridge,glutes,,barbell,true,legs,load_reps,barbell,,
 barbell-hip-thrust,Barbell Hip Thrust,glutes,,barbell,false,legs,load_reps,barbell+bench,hip thrust|kalça kaldırma,
 bodyweight-glute-kickback,Bodyweight Glute Kickback,glutes,,bodyweight,false,legs,bodyweight_reps,none,,
-bodyweight-step-up-knee-raise,Step-up with Knee Raise,glutes,legs,bodyweight,true,legs,bodyweight_reps,step,basamak diz kaldırma,
+bodyweight-step-up-knee-raise,Step-up with Knee Raise,glutes,legs,bodyweight,true,legs,bodyweight_reps,step,basamak diz kaldırma,knee
 cable-glute-kickback,Cable Glute Kickback,glutes,,cable,false,legs,load_reps,cable,,
 cable-pull-through,Cable Pull-Through,glutes,,cable,false,legs,load_reps,cable,,
 donkey-kick,Donkey Kick,glutes,,bodyweight,false,legs,bodyweight_reps,none,,
 fire-hydrant,Fire Hydrant,glutes,,bodyweight,false,legs,bodyweight_reps,none,,
 glute-bridge,Glute Bridge,glutes,,bodyweight,false,legs,bodyweight_reps,none,kalça köprüsü,
 hip-abduction,Hip Abduction (Machine),glutes,,machine,false,legs,load_reps,machine,,
-kettlebell-swing,Kettlebell Swing,glutes,,kettlebell,true,legs,load_reps,kettlebell,,
-kneeling-squat,Kneeling Squat,glutes,,barbell,true,legs,load_reps,barbell,,
+kettlebell-swing,Kettlebell Swing,glutes,,kettlebell,true,legs,load_reps,kettlebell,,lower_back
+kneeling-squat,Kneeling Squat,glutes,,barbell,true,legs,load_reps,barbell,,knee
 machine-glute-kickback,Machine Glute Kickback,glutes,,machine,false,legs,load_reps,machine,,
-one-arm-kettlebell-swing,One-Arm Kettlebell Swing,glutes,back|core,kettlebell,true,legs,load_reps,kettlebell,,
-reverse-hyperextension,Reverse Hyperextension,glutes,,machine,true,legs,load_reps,machine,,
+one-arm-kettlebell-swing,One-Arm Kettlebell Swing,glutes,back|core,kettlebell,true,legs,load_reps,kettlebell,,lower_back
+reverse-hyperextension,Reverse Hyperextension,glutes,,machine,true,legs,load_reps,machine,,lower_back
 single-leg-glute-bridge,Single-Leg Glute Bridge,glutes,,bodyweight,false,legs,bodyweight_reps,none,,
-band-good-morning,Band Good Morning,legs,glutes|back,band,true,legs,load_reps,band,,
-barbell-back-squat,Barbell Back Squat,legs,,barbell,true,legs,load_reps,barbell+rack,,
-barbell-box-squat,Barbell Box Squat,legs,,barbell,true,legs,load_reps,barbell+rack+step,,
-barbell-front-squat,Barbell Front Squat,legs,,barbell,true,legs,load_reps,barbell+rack,,
-barbell-hack-squat,Barbell Hack Squat,legs,,barbell,true,legs,load_reps,barbell,,
-barbell-lunge,Barbell Lunge,legs,,barbell,true,legs,load_reps,barbell,,
-barbell-overhead-squat,Barbell Overhead Squat,legs,,barbell,true,legs,load_reps,barbell,,
-barbell-romanian-deadlift,Barbell Romanian Deadlift,legs,,barbell,true,pull,load_reps,barbell,,
+band-good-morning,Band Good Morning,legs,glutes|back,band,true,legs,load_reps,band,,lower_back
+barbell-back-squat,Barbell Back Squat,legs,,barbell,true,legs,load_reps,barbell+rack,,knee|lower_back
+barbell-box-squat,Barbell Box Squat,legs,,barbell,true,legs,load_reps,barbell+rack+step,,knee|lower_back
+barbell-front-squat,Barbell Front Squat,legs,,barbell,true,legs,load_reps,barbell+rack,,knee|lower_back|wrist
+barbell-hack-squat,Barbell Hack Squat,legs,,barbell,true,legs,load_reps,barbell,,knee|lower_back
+barbell-lunge,Barbell Lunge,legs,,barbell,true,legs,load_reps,barbell,,knee|lower_back
+barbell-overhead-squat,Barbell Overhead Squat,legs,,barbell,true,legs,load_reps,barbell,,knee|lower_back|shoulder|wrist
+barbell-romanian-deadlift,Barbell Romanian Deadlift,legs,,barbell,true,pull,load_reps,barbell,,lower_back
 barbell-seated-calf-raise,Barbell Seated Calf Raise,legs,,barbell,false,legs,load_reps,barbell+bench,,
-barbell-standing-calf-raise,Barbell Standing Calf Raise,legs,,barbell,false,legs,load_reps,barbell,,
-barbell-stepup,Barbell Step-Up,legs,,barbell,true,legs,load_reps,barbell+step,,
-barbell-thruster,Barbell Thruster,legs,,barbell,true,legs,load_reps,barbell,,
-barbell-walking-lunge,Barbell Walking Lunge,legs,,barbell,true,legs,load_reps,barbell,,
-barbell-zercher-squat,Barbell Zercher Squat,legs,,barbell,true,legs,load_reps,barbell+rack,,
-belt-squat-machine,Belt Squat (Machine),legs,,machine,true,legs,load_reps,machine,,
-bodyweight-lunge,Bodyweight Lunge,legs,,bodyweight,true,legs,bodyweight_reps,none,,
-bodyweight-squat,Bodyweight Squat,legs,,bodyweight,true,legs,bodyweight_reps,none,skuat|çömelme,
-bulgarian-split-squat,Bulgarian Split Squat,legs,,dumbbell,true,legs,load_reps,dumbbell+bench,,
+barbell-standing-calf-raise,Barbell Standing Calf Raise,legs,,barbell,false,legs,load_reps,barbell,,lower_back
+barbell-stepup,Barbell Step-Up,legs,,barbell,true,legs,load_reps,barbell+step,,knee|lower_back
+barbell-thruster,Barbell Thruster,legs,,barbell,true,legs,load_reps,barbell,,knee|lower_back|shoulder|wrist
+barbell-walking-lunge,Barbell Walking Lunge,legs,,barbell,true,legs,load_reps,barbell,,knee|lower_back
+barbell-zercher-squat,Barbell Zercher Squat,legs,,barbell,true,legs,load_reps,barbell+rack,,knee|lower_back
+belt-squat-machine,Belt Squat (Machine),legs,,machine,true,legs,load_reps,machine,,knee
+bodyweight-lunge,Bodyweight Lunge,legs,,bodyweight,true,legs,bodyweight_reps,none,,knee
+bodyweight-squat,Bodyweight Squat,legs,,bodyweight,true,legs,bodyweight_reps,none,skuat|çömelme,knee
+bulgarian-split-squat,Bulgarian Split Squat,legs,,dumbbell,true,legs,load_reps,dumbbell+bench,,knee
 cable-hip-adduction,Cable Hip Adduction,legs,,cable,false,legs,load_reps,cable,,
-clean-deadlift,Clean Deadlift,legs,,barbell,true,legs,load_reps,barbell,,
-clean-pull,Clean Pull,legs,,barbell,true,legs,load_reps,barbell,,
-cossack-squat,Cossack Squat,legs,,bodyweight,true,legs,bodyweight_reps,none,,
-curtsy-lunge,Curtsy Lunge (Dumbbell),legs,,dumbbell,true,legs,load_reps,dumbbell,,
-deficit-reverse-lunge,Deficit Reverse Lunge,legs,glutes,barbell,true,legs,load_reps,barbell+step,,
-deficit-romanian-deadlift,Deficit Romanian Deadlift,legs,glutes|back,barbell,true,legs,load_reps,barbell+step,,
-donkey-calf-raise,Donkey Calf Raise,legs,,machine,false,legs,load_reps,machine,,
-double-kettlebell-front-squat,Double Kettlebell Front Squat,legs,core|glutes,kettlebell,true,legs,load_reps,kettlebell,,
-dumbbell-box-squat,Dumbbell Box Squat,legs,glutes,dumbbell,true,legs,load_reps,dumbbell+step,,
-dumbbell-goblet-squat,Dumbbell Goblet Squat,legs,,dumbbell,true,legs,load_reps,dumbbell,,
-dumbbell-lunge,Dumbbell Lunge,legs,,dumbbell,true,legs,load_reps,dumbbell,,
-dumbbell-rear-lunge,Dumbbell Reverse Lunge,legs,,dumbbell,true,legs,load_reps,dumbbell,,
-dumbbell-romanian-deadlift,Dumbbell Romanian Deadlift,legs,,dumbbell,true,pull,load_reps,dumbbell,,
+clean-deadlift,Clean Deadlift,legs,,barbell,true,legs,load_reps,barbell,,lower_back
+clean-pull,Clean Pull,legs,,barbell,true,legs,load_reps,barbell,,lower_back
+cossack-squat,Cossack Squat,legs,,bodyweight,true,legs,bodyweight_reps,none,,knee
+curtsy-lunge,Curtsy Lunge (Dumbbell),legs,,dumbbell,true,legs,load_reps,dumbbell,,knee
+deficit-reverse-lunge,Deficit Reverse Lunge,legs,glutes,barbell,true,legs,load_reps,barbell+step,,knee
+deficit-romanian-deadlift,Deficit Romanian Deadlift,legs,glutes|back,barbell,true,legs,load_reps,barbell+step,,lower_back
+donkey-calf-raise,Donkey Calf Raise,legs,,machine,false,legs,load_reps,machine,,lower_back
+double-kettlebell-front-squat,Double Kettlebell Front Squat,legs,core|glutes,kettlebell,true,legs,load_reps,kettlebell,,knee|lower_back|wrist
+dumbbell-box-squat,Dumbbell Box Squat,legs,glutes,dumbbell,true,legs,load_reps,dumbbell+step,,knee
+dumbbell-goblet-squat,Dumbbell Goblet Squat,legs,,dumbbell,true,legs,load_reps,dumbbell,,knee
+dumbbell-lunge,Dumbbell Lunge,legs,,dumbbell,true,legs,load_reps,dumbbell,,knee
+dumbbell-rear-lunge,Dumbbell Reverse Lunge,legs,,dumbbell,true,legs,load_reps,dumbbell,,knee
+dumbbell-romanian-deadlift,Dumbbell Romanian Deadlift,legs,,dumbbell,true,pull,load_reps,dumbbell,,lower_back
 dumbbell-seated-one-leg-calf-raise,Dumbbell Seated Single-Leg Calf Raise,legs,,dumbbell,false,legs,load_reps,dumbbell+bench,,
-dumbbell-squat,Dumbbell Squat,legs,,dumbbell,true,legs,load_reps,dumbbell,,
-dumbbell-sumo-squat,Dumbbell Sumo Squat,legs,,dumbbell,true,legs,load_reps,dumbbell,,
-dumbbell-thruster,Dumbbell Thruster,legs,,dumbbell,true,legs,load_reps,dumbbell,,
-dumbbell-walking-lunge,Dumbbell Walking Lunge,legs,,dumbbell,true,legs,load_reps,dumbbell,,
-freehand-jump-squat,Jump Squat,legs,,bodyweight,true,legs,bodyweight_reps,none,,
+dumbbell-squat,Dumbbell Squat,legs,,dumbbell,true,legs,load_reps,dumbbell,,knee
+dumbbell-sumo-squat,Dumbbell Sumo Squat,legs,,dumbbell,true,legs,load_reps,dumbbell,,knee
+dumbbell-thruster,Dumbbell Thruster,legs,,dumbbell,true,legs,load_reps,dumbbell,,knee|shoulder|wrist
+dumbbell-walking-lunge,Dumbbell Walking Lunge,legs,,dumbbell,true,legs,load_reps,dumbbell,,knee
+freehand-jump-squat,Jump Squat,legs,,bodyweight,true,legs,bodyweight_reps,none,,knee
 glute-ham-raise,Glute-Ham Raise,legs,,bodyweight,true,legs,bodyweight_reps,ghd,,
-hack-squat-machine,Hack Squat (Machine),legs,,machine,true,legs,load_reps,machine,,
+hack-squat-machine,Hack Squat (Machine),legs,,machine,true,legs,load_reps,machine,,knee
 hip-adduction,Hip Adduction (Machine),legs,,machine,false,legs,load_reps,machine,,
-jefferson-squats,Jefferson Squat,legs,,barbell,true,legs,load_reps,barbell,,
-kettlebell-goblet-squat,Goblet Squat,legs,glutes,kettlebell,true,legs,load_reps,kettlebell,goblet squat,
-kettlebell-hang-clean,Kettlebell Hang Clean,legs,back|shoulders,kettlebell,true,legs,load_reps,kettlebell,,
-kettlebell-single-leg-deadlift,Kettlebell One-Legged Deadlift,legs,glutes|back,kettlebell,true,legs,load_reps,kettlebell,tek bacak deadlift,
-leg-extension,Leg Extension (Machine),legs,,machine,false,legs,load_reps,machine,,
-leg-press,Leg Press,legs,,machine,true,legs,load_reps,machine,,
+jefferson-squats,Jefferson Squat,legs,,barbell,true,legs,load_reps,barbell,,knee|lower_back
+kettlebell-goblet-squat,Goblet Squat,legs,glutes,kettlebell,true,legs,load_reps,kettlebell,goblet squat,knee
+kettlebell-hang-clean,Kettlebell Hang Clean,legs,back|shoulders,kettlebell,true,legs,load_reps,kettlebell,,lower_back|wrist
+kettlebell-single-leg-deadlift,Kettlebell One-Legged Deadlift,legs,glutes|back,kettlebell,true,legs,load_reps,kettlebell,tek bacak deadlift,lower_back
+leg-extension,Leg Extension (Machine),legs,,machine,false,legs,load_reps,machine,,knee
+leg-press,Leg Press,legs,,machine,true,legs,load_reps,machine,,knee
 leg-press-calf-raise,Leg Press Calf Raise,legs,,machine,false,legs,load_reps,machine,,
 lying-leg-curl,Lying Leg Curl (Machine),legs,,machine,false,legs,load_reps,machine,,
-machine-deadlift,Machine Deadlift,legs,back|glutes,machine,true,legs,load_reps,machine,,
-narrow-stance-barbell-squat,Narrow Stance Barbell Squat,legs,,barbell,true,legs,load_reps,barbell+rack,,
-narrow-stance-leg-press,Narrow Stance Leg Press,legs,,machine,true,legs,load_reps,machine,,
+machine-deadlift,Machine Deadlift,legs,back|glutes,machine,true,legs,load_reps,machine,,lower_back
+narrow-stance-barbell-squat,Narrow Stance Barbell Squat,legs,,barbell,true,legs,load_reps,barbell+rack,,knee|lower_back
+narrow-stance-leg-press,Narrow Stance Leg Press,legs,,machine,true,legs,load_reps,machine,,knee
 nordic-hamstring-curl,Nordic Hamstring Curl,legs,,bodyweight,false,legs,bodyweight_reps,anchor,,
-pendulum-squat-machine,Pendulum Squat (Machine),legs,,machine,true,legs,load_reps,machine,,
-pistol-squat,Pistol Squat,legs,,bodyweight,true,legs,bodyweight_reps,none,,
-reverse-nordic-curl,Reverse Nordic Curl,legs,,bodyweight,false,legs,bodyweight_reps,none,,
+pendulum-squat-machine,Pendulum Squat (Machine),legs,,machine,true,legs,load_reps,machine,,knee
+pistol-squat,Pistol Squat,legs,,bodyweight,true,legs,bodyweight_reps,none,,knee
+reverse-nordic-curl,Reverse Nordic Curl,legs,,bodyweight,false,legs,bodyweight_reps,none,,knee
 seated-calf-raise,Seated Calf Raise (Machine),legs,,machine,false,legs,load_reps,machine,,
 seated-leg-curl,Seated Leg Curl (Machine),legs,,machine,false,legs,load_reps,machine,,
-side-lunge,Side Lunge (Bodyweight),legs,,bodyweight,true,legs,bodyweight_reps,none,,
-single-leg-leg-extension,Single-Leg Leg Extension,legs,,machine,false,legs,load_reps,machine,,
-single-leg-romanian-deadlift,Single-Leg Romanian Deadlift,legs,,dumbbell,true,pull,load_reps,dumbbell,,
-sissy-squat,Sissy Squat,legs,,bodyweight,false,legs,bodyweight_reps,none,,
+side-lunge,Side Lunge (Bodyweight),legs,,bodyweight,true,legs,bodyweight_reps,none,,knee
+single-leg-leg-extension,Single-Leg Leg Extension,legs,,machine,false,legs,load_reps,machine,,knee
+single-leg-romanian-deadlift,Single-Leg Romanian Deadlift,legs,,dumbbell,true,pull,load_reps,dumbbell,,lower_back
+sissy-squat,Sissy Squat,legs,,bodyweight,false,legs,bodyweight_reps,none,,knee
 smith-machine-calf-raise,Smith Machine Calf Raise,legs,,smith,false,legs,load_reps,smith,,
-smith-machine-lunge,Smith Machine Lunge,legs,,smith,true,legs,load_reps,smith,,
+smith-machine-lunge,Smith Machine Lunge,legs,,smith,true,legs,load_reps,smith,,knee
 smith-machine-reverse-calf-raise,Smith Machine Reverse Calf Raise,legs,,smith,false,legs,load_reps,smith+step,,
-smith-machine-split-squat,Smith Machine Split Squat,legs,glutes,smith,true,legs,load_reps,smith,,
-smith-machine-squat,Smith Machine Squat,legs,,smith,true,legs,load_reps,smith,,
-smith-machine-stiff-legged-deadlift,Smith Machine Stiff-Legged Deadlift,legs,glutes|back,smith,true,legs,load_reps,smith,,
-snatch-balance,Snatch Balance,legs,,barbell,true,legs,load_reps,barbell,,
-snatch-deadlift,Snatch Deadlift,legs,,barbell,true,legs,load_reps,barbell,,
-split-jump,Split Jump,legs,,bodyweight,true,legs,bodyweight_reps,none,,
-split-squat-with-dumbbells,Dumbbell Split Squat,legs,,dumbbell,true,legs,load_reps,dumbbell,,
+smith-machine-split-squat,Smith Machine Split Squat,legs,glutes,smith,true,legs,load_reps,smith,,knee
+smith-machine-squat,Smith Machine Squat,legs,,smith,true,legs,load_reps,smith,,knee|lower_back
+smith-machine-stiff-legged-deadlift,Smith Machine Stiff-Legged Deadlift,legs,glutes|back,smith,true,legs,load_reps,smith,,lower_back
+snatch-balance,Snatch Balance,legs,,barbell,true,legs,load_reps,barbell,,knee|lower_back|shoulder|wrist
+snatch-deadlift,Snatch Deadlift,legs,,barbell,true,legs,load_reps,barbell,,lower_back
+split-jump,Split Jump,legs,,bodyweight,true,legs,bodyweight_reps,none,,knee
+split-squat-with-dumbbells,Dumbbell Split Squat,legs,,dumbbell,true,legs,load_reps,dumbbell,,knee
 standing-calf-raise,Standing Calf Raise (Bodyweight),legs,,bodyweight,false,legs,bodyweight_reps,none,,
 standing-calf-raises,Standing Calf Raise (Machine),legs,,machine,false,legs,load_reps,machine,,
 standing-dumbbell-calf-raise,Standing Dumbbell Calf Raise,legs,,dumbbell,false,legs,load_reps,dumbbell,,
 standing-leg-curl,Standing Leg Curl (Machine),legs,,machine,false,legs,load_reps,machine,,
-step-up,Step-Up (Dumbbell),legs,,dumbbell,true,legs,load_reps,dumbbell+step,,
-stiff-legged-barbell-deadlift,Stiff-Legged Barbell Deadlift,legs,,barbell,true,legs,load_reps,barbell,,
-stiff-legged-dumbbell-deadlift,Stiff-Legged Dumbbell Deadlift,legs,glutes|back,dumbbell,true,legs,load_reps,dumbbell,,
+step-up,Step-Up (Dumbbell),legs,,dumbbell,true,legs,load_reps,dumbbell+step,,knee
+stiff-legged-barbell-deadlift,Stiff-Legged Barbell Deadlift,legs,,barbell,true,legs,load_reps,barbell,,lower_back
+stiff-legged-dumbbell-deadlift,Stiff-Legged Dumbbell Deadlift,legs,glutes|back,dumbbell,true,legs,load_reps,dumbbell,,lower_back
 tibialis-raise,Tibialis Raise,legs,,bodyweight,false,legs,bodyweight_reps,anchor,,
-weighted-jump-squat,Weighted Jump Squat,legs,,barbell,true,legs,load_reps,barbell,,
-weighted-sissy-squat,Weighted Sissy Squat,legs,,barbell,false,legs,load_reps,barbell,,
-wide-stance-barbell-squat,Wide Stance Barbell Squat,legs,glutes,barbell,true,legs,load_reps,barbell+rack,,
-arnold-press,Arnold Press,shoulders,,dumbbell,true,push,load_reps,dumbbell,,
+weighted-jump-squat,Weighted Jump Squat,legs,,barbell,true,legs,load_reps,barbell,,knee
+weighted-sissy-squat,Weighted Sissy Squat,legs,,barbell,false,legs,load_reps,barbell,,knee
+wide-stance-barbell-squat,Wide Stance Barbell Squat,legs,glutes,barbell,true,legs,load_reps,barbell+rack,,knee|lower_back
+arnold-press,Arnold Press,shoulders,,dumbbell,true,push,load_reps,dumbbell,,shoulder
 band-external-rotation,Band External Rotation,shoulders,,band,false,pull,load_reps,band+anchor,,
 band-internal-rotation,Band Internal Rotation,shoulders,,band,false,pull,load_reps,band+anchor,,
 band-lateral-raise,Band Lateral Raise,shoulders,,band,false,push,load_reps,band,,
 band-pull-apart,Band Pull Apart,shoulders,back,band,false,pull,load_reps,band,,
-barbell-overhead-press,Barbell Overhead Press,shoulders,,barbell,true,push,load_reps,barbell+rack,,
-barbell-rear-delt-row,Barbell Rear Delt Row,shoulders,,barbell,false,pull,load_reps,barbell,,
-barbell-upright-row,Barbell Upright Row,shoulders,,barbell,true,push,load_reps,barbell,,
-behind-the-neck-press,Behind-the-Neck Press,shoulders,,barbell,true,push,load_reps,barbell,,
-bradford-rocky-presses,Bradford Press,shoulders,,barbell,true,push,load_reps,barbell,,
+barbell-overhead-press,Barbell Overhead Press,shoulders,,barbell,true,push,load_reps,barbell+rack,,lower_back|shoulder
+barbell-rear-delt-row,Barbell Rear Delt Row,shoulders,,barbell,false,pull,load_reps,barbell,,lower_back
+barbell-upright-row,Barbell Upright Row,shoulders,,barbell,true,push,load_reps,barbell,,shoulder
+behind-the-neck-press,Behind-the-Neck Press,shoulders,,barbell,true,push,load_reps,barbell,,shoulder
+bradford-rocky-presses,Bradford Press,shoulders,,barbell,true,push,load_reps,barbell,,shoulder
 cable-external-shoulder-rotation,Cable External Shoulder Rotation,shoulders,,cable,false,push,load_reps,cable,,
 cable-front-raise,Cable Front Raise,shoulders,,cable,false,push,load_reps,cable,,
 cable-internal-shoulder-rotation,Cable Internal Shoulder Rotation,shoulders,,cable,false,push,load_reps,cable,,
 cable-lateral-raise,Cable Lateral Raise,shoulders,,cable,false,push,load_reps,cable,,
 cable-rear-delt-fly,Cable Rear Delt Fly,shoulders,,cable,false,pull,load_reps,cable,,
-cable-shoulder-press,Cable Shoulder Press,shoulders,,cable,true,push,load_reps,cable,,
-cable-upright-row,Cable Upright Row,shoulders,,cable,true,push,load_reps,cable,,
-clean-and-press,Clean and Press,shoulders,,barbell,true,push,load_reps,barbell,,
-cuban-press,Cuban Press,shoulders,,dumbbell,true,push,load_reps,dumbbell,,
+cable-shoulder-press,Cable Shoulder Press,shoulders,,cable,true,push,load_reps,cable,,shoulder
+cable-upright-row,Cable Upright Row,shoulders,,cable,true,push,load_reps,cable,,shoulder
+clean-and-press,Clean and Press,shoulders,,barbell,true,push,load_reps,barbell,,knee|lower_back|shoulder|wrist
+cuban-press,Cuban Press,shoulders,,dumbbell,true,push,load_reps,dumbbell,,shoulder
 dumbbell-front-raise,Dumbbell Front Raise,shoulders,,dumbbell,false,push,load_reps,dumbbell,,
 dumbbell-lateral-raise,Dumbbell Lateral Raise,shoulders,,dumbbell,false,push,load_reps,dumbbell,,
-dumbbell-one-arm-shoulder-press,One-Arm Dumbbell Shoulder Press,shoulders,,dumbbell,true,push,load_reps,dumbbell,,
+dumbbell-one-arm-shoulder-press,One-Arm Dumbbell Shoulder Press,shoulders,,dumbbell,true,push,load_reps,dumbbell,,shoulder
 dumbbell-rear-delt-fly,Dumbbell Rear Delt Fly,shoulders,,dumbbell,false,push,load_reps,dumbbell,,
 dumbbell-scaption,Dumbbell Scaption,shoulders,,dumbbell,false,push,load_reps,dumbbell,,
-dumbbell-shoulder-press,Dumbbell Shoulder Press,shoulders,,dumbbell,true,push,load_reps,dumbbell,,
+dumbbell-shoulder-press,Dumbbell Shoulder Press,shoulders,,dumbbell,true,push,load_reps,dumbbell,,shoulder
 face-pull,Face Pull,shoulders,,cable,true,pull,load_reps,cable,,
-handstand-push-up,Handstand Push-Up,shoulders,,bodyweight,true,push,bodyweight_reps,anchor,,
-kettlebell-seated-press,Kettlebell Seated Press,shoulders,triceps,kettlebell,true,push,load_reps,kettlebell,yerde oturarak omuz press,
-kettlebell-thruster,Kettlebell Thruster,shoulders,legs|triceps,kettlebell,true,push,load_reps,kettlebell,,
+handstand-push-up,Handstand Push-Up,shoulders,,bodyweight,true,push,bodyweight_reps,anchor,,shoulder|wrist
+kettlebell-seated-press,Kettlebell Seated Press,shoulders,triceps,kettlebell,true,push,load_reps,kettlebell,yerde oturarak omuz press,shoulder
+kettlebell-thruster,Kettlebell Thruster,shoulders,legs|triceps,kettlebell,true,push,load_reps,kettlebell,,knee|shoulder|wrist
 landmine-linear-jammer,Landmine Jammer,shoulders,,barbell,true,push,load_reps,barbell+landmine,,
 landmine-press,Landmine Press (One-Arm),shoulders,,barbell,true,push,load_reps,barbell+landmine,,
-leverage-shoulder-press,Machine Shoulder Press,shoulders,,machine,true,push,load_reps,machine,,
+leverage-shoulder-press,Machine Shoulder Press,shoulders,,machine,true,push,load_reps,machine,,shoulder
 lying-dumbbell-external-rotation,Lying Dumbbell External Rotation,shoulders,,dumbbell,false,push,load_reps,dumbbell+bench,,
 lying-rear-delt-raise,Lying Rear Delt Raise,shoulders,,dumbbell,false,pull,load_reps,dumbbell+bench,,
 machine-lateral-raise,Machine Lateral Raise,shoulders,,machine,false,push,load_reps,machine,,
-neutral-grip-dumbbell-shoulder-press,Neutral Grip Dumbbell Shoulder Press,shoulders,triceps,dumbbell,true,push,load_reps,dumbbell,,
+neutral-grip-dumbbell-shoulder-press,Neutral Grip Dumbbell Shoulder Press,shoulders,triceps,dumbbell,true,push,load_reps,dumbbell,,shoulder
 one-arm-dumbbell-lateral-raise,One-Arm Dumbbell Lateral Raise,shoulders,,dumbbell,false,push,load_reps,dumbbell,,
-one-arm-kettlebell-push-press,One-Arm Kettlebell Push Press,shoulders,legs|triceps,kettlebell,true,push,load_reps,kettlebell,,
-power-jerk,Power Jerk,shoulders,,barbell,true,push,load_reps,barbell,,
-push-press,Push Press,shoulders,,barbell,true,push,load_reps,barbell,,
+one-arm-kettlebell-push-press,One-Arm Kettlebell Push Press,shoulders,legs|triceps,kettlebell,true,push,load_reps,kettlebell,,lower_back|shoulder
+power-jerk,Power Jerk,shoulders,,barbell,true,push,load_reps,barbell,,lower_back|shoulder|wrist
+push-press,Push Press,shoulders,,barbell,true,push,load_reps,barbell,,lower_back|shoulder
 reverse-pec-deck-fly,Reverse Pec Deck Fly,shoulders,,machine,false,push,load_reps,machine,,
-seated-barbell-military-press,Seated Barbell Overhead Press,shoulders,,barbell,true,push,load_reps,barbell+bench+rack,,
+seated-barbell-military-press,Seated Barbell Overhead Press,shoulders,,barbell,true,push,load_reps,barbell+bench+rack,,shoulder
 seated-bent-over-rear-delt-raise,Seated Bent-Over Rear Delt Raise,shoulders,back,dumbbell,false,pull,load_reps,dumbbell+bench,,
-seated-cable-shoulder-press,Seated Cable Shoulder Press,shoulders,,cable,true,push,load_reps,cable+bench,,
+seated-cable-shoulder-press,Seated Cable Shoulder Press,shoulders,,cable,true,push,load_reps,cable+bench,,shoulder
 seated-dumbbell-lateral-raise,Seated Dumbbell Lateral Raise,shoulders,,dumbbell,false,push,load_reps,dumbbell+bench,,
-seated-dumbbell-shoulder-press,Seated Dumbbell Shoulder Press,shoulders,triceps,dumbbell,true,push,load_reps,dumbbell+bench,,
-see-saw-press-alternating-side-press,See-Saw Press (Alternating Dumbbell Press),shoulders,,dumbbell,true,push,load_reps,dumbbell,,
-smith-machine-shoulder-press,Smith Machine Shoulder Press,shoulders,,smith,true,push,load_reps,smith+bench,,
-smith-machine-upright-row,Smith Machine Upright Row,shoulders,back,smith,true,pull,load_reps,smith,,
-split-jerk,Split Jerk,shoulders,,barbell,true,legs,load_reps,barbell,,
-standing-alternating-dumbbell-press,Standing Alternating Dumbbell Press,shoulders,,dumbbell,true,push,load_reps,dumbbell,,
-standing-bradford-press,Standing Bradford Press,shoulders,,barbell,true,push,load_reps,barbell,,
-standing-dumbbell-upright-row,Standing Dumbbell Upright Row,shoulders,,dumbbell,true,pull,load_reps,dumbbell,,
-turkish-get-up,Turkish Get-Up,shoulders,,dumbbell,true,core,load_reps,dumbbell,,
-two-arm-kettlebell-press,Two-Arm Kettlebell Press,shoulders,triceps,kettlebell,true,push,load_reps,kettlebell,,
-z-press,Z Press,shoulders,,barbell,true,push,load_reps,barbell,,
-assisted-dip,Assisted Dip (Machine),triceps,,machine,true,push,unsupported,machine,,
+seated-dumbbell-shoulder-press,Seated Dumbbell Shoulder Press,shoulders,triceps,dumbbell,true,push,load_reps,dumbbell+bench,,shoulder
+see-saw-press-alternating-side-press,See-Saw Press (Alternating Dumbbell Press),shoulders,,dumbbell,true,push,load_reps,dumbbell,,shoulder
+smith-machine-shoulder-press,Smith Machine Shoulder Press,shoulders,,smith,true,push,load_reps,smith+bench,,shoulder
+smith-machine-upright-row,Smith Machine Upright Row,shoulders,back,smith,true,pull,load_reps,smith,,shoulder
+split-jerk,Split Jerk,shoulders,,barbell,true,legs,load_reps,barbell,,knee|lower_back|shoulder|wrist
+standing-alternating-dumbbell-press,Standing Alternating Dumbbell Press,shoulders,,dumbbell,true,push,load_reps,dumbbell,,shoulder
+standing-bradford-press,Standing Bradford Press,shoulders,,barbell,true,push,load_reps,barbell,,shoulder
+standing-dumbbell-upright-row,Standing Dumbbell Upright Row,shoulders,,dumbbell,true,pull,load_reps,dumbbell,,shoulder
+turkish-get-up,Turkish Get-Up,shoulders,,dumbbell,true,core,load_reps,dumbbell,,shoulder|wrist
+two-arm-kettlebell-press,Two-Arm Kettlebell Press,shoulders,triceps,kettlebell,true,push,load_reps,kettlebell,,shoulder
+z-press,Z Press,shoulders,,barbell,true,push,load_reps,barbell,,shoulder
+assisted-dip,Assisted Dip (Machine),triceps,,machine,true,push,unsupported,machine,,shoulder|wrist
 barbell-lying-triceps-extension,Barbell Lying Triceps Extension,triceps,,barbell,false,push,load_reps,barbell+bench,,
 barbell-overhead-triceps-extension,Barbell Overhead Triceps Extension,triceps,,barbell,false,push,load_reps,barbell,,
-bench-dip,Bench Dip,triceps,,bodyweight,true,push,bodyweight_reps,bench,,
+bench-dip,Bench Dip,triceps,,bodyweight,true,push,bodyweight_reps,bench,,shoulder|wrist
 cable-lying-triceps-extension,Cable Lying Triceps Extension,triceps,,cable,false,push,load_reps,cable+bench,,
 cable-one-arm-tricep-extension,Cable One-Arm Triceps Extension,triceps,,cable,false,push,load_reps,cable,,
 cable-tricep-kickback,Cable Tricep Kickback,triceps,,cable,false,push,load_reps,cable,,
 close-grip-bench-press,Close-Grip Bench Press,triceps,,barbell,true,push,load_reps,barbell+bench+rack,,
 close-grip-dumbbell-press,Close-Grip Dumbbell Press,triceps,,dumbbell,true,push,load_reps,dumbbell+bench,,
 close-grip-ez-bar-press,Close-Grip EZ-Bar Press,triceps,chest,ezbar,true,push,load_reps,ezbar+bench,,
-close-grip-push-up,Close-Grip Push-Up,triceps,,bodyweight,true,push,bodyweight_reps,none,,
+close-grip-push-up,Close-Grip Push-Up,triceps,,bodyweight,true,push,bodyweight_reps,none,,wrist
 decline-ez-bar-triceps-extension,Decline EZ-Bar Triceps Extension,triceps,,ezbar,false,push,load_reps,ezbar+bench,,
 dumbbell-lying-triceps-extension,Dumbbell Lying Triceps Extension,triceps,,dumbbell,false,push,load_reps,dumbbell+bench,,
 dumbbell-tricep-kickback,Dumbbell Tricep Kickback,triceps,,dumbbell,false,push,load_reps,dumbbell,,
@@ -380,10 +380,10 @@ one-arm-dumbbell-triceps-extension,One-Arm Dumbbell Triceps Extension,triceps,,d
 overhead-cable-triceps-extension,Overhead Cable Triceps Extension,triceps,,cable,false,push,load_reps,cable,,
 overhead-dumbbell-triceps-extension,Overhead Dumbbell Triceps Extension,triceps,,dumbbell,false,push,load_reps,dumbbell,,
 reverse-grip-triceps-pushdown,Reverse Grip Triceps Pushdown,triceps,,cable,false,push,load_reps,cable,,
-seated-dip-machine,Seated Dip Machine,triceps,,machine,true,push,load_reps,machine,,
+seated-dip-machine,Seated Dip Machine,triceps,,machine,true,push,load_reps,machine,,shoulder|wrist
 smith-machine-close-grip-bench-press,Smith Machine Close-Grip Bench Press,triceps,chest|shoulders,smith,true,push,load_reps,smith+bench,,
 tate-press,Tate Press,triceps,,dumbbell,false,push,load_reps,dumbbell+bench,,
 tricep-pushdown,Tricep Pushdown (Bar),triceps,,cable,false,push,load_reps,cable,,
 tricep-pushdown-rope,Tricep Pushdown (Rope),triceps,,cable,false,push,load_reps,cable,,
-triceps-dip,Triceps Dip (Parallel Bars),triceps,chest|shoulders,bodyweight,true,push,bodyweight_reps,dip_bars,,
+triceps-dip,Triceps Dip (Parallel Bars),triceps,chest|shoulders,bodyweight,true,push,bodyweight_reps,dip_bars,,shoulder|wrist
 triceps-pushdown-v-bar-attachment,Tricep Pushdown (V-Bar),triceps,,cable,false,push,load_reps,cable,,

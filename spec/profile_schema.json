@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "profile_schema.json",
+  "title": "Sentetik kullanıcı profili",
+  "description": "sampler.py'nin ürettiği profil. 'Kapsama' alanları pairwise örneklemeye girer (cevabı değiştirenler); 'ayrıntı' alanları rastgele doldurulur. Serbest metin alanları text_style'a göre doğal Türkçe ile yazılır. Gerçek kişi verisi içermez.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id", "gender", "age", "age_group", "level", "goal", "days_per_week", "session_minutes",
+    "equipment_access", "equipment_items", "injuries", "priority_areas",
+    "height_cm", "weight_kg", "text_style"
+  ],
+  "properties": {
+    "profile_id": {"type": "string", "pattern": "^p[0-9]{5}$"},
+
+    "gender": {"enum": ["male", "female"], "description": "Kapsama. Dağılım ~%55 / %45."},
+    "age": {"type": "integer", "minimum": 18, "maximum": 65, "description": "18 yaş altı üretilmez."},
+    "age_group": {"enum": ["18-24", "25-34", "35-44", "45-54", "55-65"], "description": "Kapsama; age'den türetilir."},
+    "level": {"enum": ["beginner", "intermediate", "advanced"], "description": "Kapsama."},
+    "goal": {"enum": ["lose_weight", "build_muscle", "stay_fit", "strength", "endurance"], "description": "Kapsama."},
+    "days_per_week": {"type": "integer", "minimum": 1, "maximum": 7, "description": "Kapsama. 1-7 eşit ağırlık (karar 26 Kas)."},
+    "session_minutes": {"enum": [30, 45, 60, 75, 90], "description": "Kapsama."},
+    "equipment_access": {"enum": ["home", "gym", "both", "minimal"], "description": "Kapsama."},
+    "equipment_items": {
+      "type": "array", "uniqueItems": true,
+      "description": "equipment_access'ten kodla türetilen somut ekipman (exercises.csv equipment_options sözlüğü). gym ise boş bırakılmaz, tam liste.",
+      "items": {"enum": [
+        "ab_wheel", "anchor", "back_extension_bench", "band", "barbell", "bench", "board", "cable",
+        "dip_bars", "dumbbell", "ezbar", "ghd", "gripper", "kettlebell", "landmine", "machine",
+        "preacher_bench", "pullup_bar", "rack", "smith", "step", "trap_bar", "wrist_roller"
+      ]}
+    },
+    "injuries": {
+      "type": "array", "uniqueItems": true, "maxItems": 2,
+      "items": {"enum": ["knee", "lower_back", "shoulder", "wrist"]},
+      "description": "Kapsama. Boş dizi = sakatlık yok."
+    },
+    "priority_areas": {
+      "type": "array", "uniqueItems": true, "maxItems": 3,
+      "items": {"enum": ["chest", "back", "shoulders", "arms", "legs", "glutes", "core"]},
+      "description": "Kapsama. Boş dizi = dengeli. 'arms' iskelette biceps + triceps'e eşlenir."
+    },
+
+    "height_cm": {"type": "integer", "minimum": 145, "maximum": 210},
+    "weight_kg": {"type": "number", "minimum": 40, "maximum": 180},
+    "target_weight_kg": {"type": ["number", "null"], "minimum": 40, "maximum": 180},
+    "body_composition": {
+      "enum": ["lean_athletic", "fit_athletic", "average", "soft_high_fat", "high_fat", null],
+      "description": "Tanışmadaki fizik görünümü seçimi (5 basamak)."
+    },
+    "available_days": {
+      "type": "array", "uniqueItems": true, "maxItems": 7,
+      "items": {"enum": ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]},
+      "description": "Uzunluğu days_per_week'e eşit (validator kontrol eder)."
+    },
+    "preferred_exercise_ids": {"type": "array", "uniqueItems": true, "maxItems": 5, "items": {"type": "string"}},
+    "disliked_exercise_ids": {"type": "array", "uniqueItems": true, "maxItems": 5, "items": {"type": "string"}},
+    "cardio_preference": {"enum": ["likes", "moderate", "dislikes", null]},
+    "sleep_hours": {"type": ["number", "null"], "minimum": 4, "maximum": 10},
+    "stress_level": {"enum": ["low", "medium", "high", null]},
+    "water_liters": {"type": ["number", "null"], "minimum": 0.5, "maximum": 5},
+
+    "motivation": {"type": ["string", "null"], "maxLength": 300},
+    "training_history": {"type": ["string", "null"], "maxLength": 200},
+    "nutrition_notes": {"type": ["string", "null"], "maxLength": 300},
+    "diet_restrictions": {"type": ["string", "null"], "maxLength": 200},
+    "supplements": {"type": ["string", "null"], "maxLength": 200},
+    "lifestyle_notes": {"type": ["string", "null"], "maxLength": 500},
+
+    "text_style": {
+      "enum": ["clean", "casual", "typos"],
+      "description": "Serbest metin alanlarının yazım biçimi: düzgün / günlük dil / yazım hatalı + kısaltmalı."
+    },
+    "category_tags": {"type": "array", "items": {"type": "string"}, "description": "Örnekleme ve analiz etiketleri."}
+  }
+}
