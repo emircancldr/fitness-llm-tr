@@ -2,4 +2,18 @@
 name = "fitness-llm-tr"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "fastapi>=0.165.0",
+    "huggingface-hub>=2.4.0",
+    "mlx-lm>=0.32.2",
+    "mlx-whisper>=0.4.3",
+    "openai>=3.59.0",
+    "pandas>=3.1.1",
+    "python-dotenv>=1.2.4",
+    "soundfile>=0.14.0",
+    "uvicorn>=0.54.0",
+    "yazgi-tts[hub]",
+]
+
+[tool.uv.sources]
+yazgi-tts = { url = "https://huggingface.co/erkamk/yazgi-tts-1/resolve/main/dist/yazgi_tts-0.1.0-py3-none-any.whl" }
