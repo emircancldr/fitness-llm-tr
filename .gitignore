@@ -1,0 +1,37 @@
+# --- Gizli bilgiler (ASLA commit edilmez)
+.env
+.env.*
+!.env.example
+
+# --- Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- macOS
+.DS_Store
+._*
+
+# --- Ham / özel / büyük çıktılar (klasör kalsın, içi gitmesin)
+data/raw/*
+!data/raw/.gitkeep
+eval/runs/*
+!eval/runs/.gitkeep
+train/adapters/*
+!train/adapters/.gitkeep
+
+# --- Model ağırlıkları (HF'ye yüklenir, git'e değil)
+*.safetensors
+*.gguf
+*.npz
+*.bin
+
+# --- Ses dosyaları
+*.wav
+*.mp3
+*.flac
+
+# --- Loglar
+*.log
