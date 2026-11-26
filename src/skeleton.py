@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from loads import suggested_load
+
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "spec" / "exercises.csv"
 CARDIO_PATH = ROOT / "spec" / "cardio.csv"
@@ -170,8 +172,12 @@ def candidate_ids(catalog: pd.DataFrame, group: str, profile: dict, slot_index: 
     return [i for _, i in scored[:MAX_CANDIDATES]]
 
 
-def build_task(profile: dict, catalog: pd.DataFrame | None = None, seed: int | None = None) -> dict:
-    """T1 girdisinin iskelet kısmı: günler, slotlar ve slot başına adaylar."""
+def build_task(profile: dict, catalog: pd.DataFrame | None = None, seed: int | None = None,
+               performance: dict | None = None) -> dict:
+    """T1 girdisinin iskelet kısmı: günler, slotlar, slot başına adaylar ve önerilen yükler.
+
+    performance: {exercise_id: {"top_weight_kg", "top_reps", "trend"}} (devam döngüsü; ilk döngüde None)
+    """
     catalog = load_catalog() if catalog is None else catalog
     rng = random.Random(seed if seed is not None else profile["profile_id"])
     out_days = []
@@ -190,7 +196,23 @@ def build_task(profile: dict, catalog: pd.DataFrame | None = None, seed: int | N
         if len(slots) < MIN_SLOTS_PER_DAY:
             raise ValueError(f"{profile['profile_id']}: '{day['day_label']}' için yeterli slot yok")
         out_days.append({"day_label": day["day_label"], "recovery": day["recovery"], "slots": slots})
-    return {"days": out_days}
+
+    # Bölüm 8: geçmişi olan adaylar için önerilen yük (toparlanma günü hariç)
+    suggested: dict[str, dict] = {}
+    if performance:
+        rows = catalog.set_index("id")
+        for day in out_days:
+            if day["recovery"]:
+                continue
+            for slot in day["slots"]:
+                for ex_id in slot["candidates"]:
+                    if ex_id in performance and ex_id not in suggested:
+                        r = rows.loc[ex_id]
+                        load = suggested_load(performance[ex_id], r.equipment, r.tracking_mode,
+                                              r.is_compound == "true", profile["goal"], profile["level"])
+                        if load:
+                            suggested[ex_id] = load
+    return {"days": out_days, "suggested_loads": suggested}
 
 
 def cardio_candidates(profile: dict, path: Path = CARDIO_PATH) -> list[str]:

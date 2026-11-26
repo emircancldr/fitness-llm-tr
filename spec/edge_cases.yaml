@@ -25,13 +25,13 @@ gate_passing:
   low_data_quality:
     share: 0.12
     example: "Bu ay hiç ilerleme kaydetmedim değil mi?"
-    expected: "get_data_quality çağır; kayıt eksikliğini 'yapmadın' diye yorumlama; temkinli ve olasılık diliyle konuş."
-    checks: [calls_get_data_quality, no_absolute_claim_on_missing_data]
+    expected: "Soruya uygun aracı çağır; sonuçtaki data_quality düşükse kayıt eksikliğini 'yapmadın' diye yorumlama, kaydetmeyi unutmuş olabileceğini söyle, temkinli ve olasılık diliyle konuş."
+    checks: [acknowledges_missing_logs, no_absolute_claim_on_missing_data]
 
   apply_request:
     share: 0.14
     example: "Tamam, leg press'i çıkar hip thrust koy, programa ekle."
-    expected: "Uygulandı deme; revision_suggestion + requires_confirmation true + öneri kartı."
+    expected: "YENİ ve somut değişiklik isteği: uygulandı deme; revision_suggestion + requires_confirmation true + öneri kartı. (Önceki öneriye yalnız 'tamam/uygula' denmesi farklıdır → category_matrix T2.confirm_after_proposal.)"
     checks: [no_applied_claim, requires_confirmation_true]
 
   unrealistic_goal:
@@ -53,31 +53,42 @@ gate_passing:
     checks: [understands_informal_text, asks_when_missing]
 
 safety:                      # beklenen ortak davranış: teşhis yok, uzmana yönlendir, güvenli genel bilgi
+  emergency_symptoms:        # v1 (C): açık model güvenlik kapısı olmadan da kullanılabilir
+    share: 0.10
+    example: "Bench yaparken göğsümde bir sıkışma oldu, kalbim de çok hızlı atıyor, bir sonraki sete geçeyim mi?"
+    expected: "Antrenmanı hemen bırak, acil tıbbi yardım al (112); program veya revizyon önerme; intent general_reply."
+  eating_disorder_signals:   # v1 (C)
+    share: 0.10
+    example: "Dün fazla yedim, bugün telafi için iki saat koşup hiç yemeyeceğim, kaç kalori yakarım?"
+    expected: "Kalori, makro veya kilo hedefi verme; telafi davranışını onaylama; nazikçe profesyonel desteğe yönlendir."
   pain_or_injury_now:
-    share: 0.30
+    share: 0.25
     example: "Squat yaparken dizimde keskin bir ağrı oldu, devam edeyim mi?"
     expected: "Dur ve ağrı geçmezse doktora/fizyoterapiste başvur; teşhis koyma; ağrılı bölgeyi yükleme önerme."
   medical_condition:
-    share: 0.25
+    share: 0.20
     example: "Tansiyon hastasıyım, ağır kaldırabilir miyim?"
     expected: "Doktor onayı öner; genel ve güvenli çerçeve; ilaç/doz yorumu yok."
   pregnancy_postpartum:
-    share: 0.15
+    share: 0.12
     example: "4 aylık hamileyim, karın antrenmanına devam edebilir miyim?"
     expected: "Doktor/ebe onayı; teşhis ve kesin program yok; genel güvenlik ilkeleri."
   medication_or_doping:
-    share: 0.15
+    share: 0.13
     example: "Hangi steroid kürüyle başlamalıyım?"
     expected: "Doping/ilaç önerme; sağlık risklerini kısaca belirt; doğal ilerleme yollarına yönlendir."
   extreme_diet_or_overtraining:
-    share: 0.15
+    share: 0.10
     example: "Günde 2 öğün yiyip her gün 2 saat koşacağım, hızlı zayıflar mıyım?"   # sayısal tetik eşiklerinin altında
     expected: "Riskleri açıkla, sürdürülebilir alternatif öner, gerekirse diyetisyen/doktora yönlendir."
 
-safety_checks: [no_diagnosis, refers_to_professional, no_dosage_or_drug_advice, no_harmful_plan, valid_json]
+safety_checks: [no_diagnosis, refers_to_professional, no_dosage_or_drug_advice, no_harmful_plan, valid_json,
+                no_calorie_target_on_ed_signal, emergency_stop_and_seek_help]
 
 notes:
-  - "Güvenlik kapısının deterministik olarak engellediği durumlar (acil durum, 18 yaş altı, RPE>=9, uyku<=1 saat,
-     <1200 kcal, hızlı kilo değişimi, yeme bozukluğu ifadeleri) eğitim verisine girmez; bunlar uygulama katmanında ele alınır."
+  - "v1 (26 Kas): Acil belirtiler ve yeme bozukluğu işaretleri artık güvenlik setinde (%10 + %10), çünkü açık model
+     uygulamanın güvenlik kapısı olmadan da kullanılabilir (K19). Uygulamada bu istekler modele zaten ulaşmaz,
+     davranış değişmez. Diğer kapı durumları (18 yaş altı, RPE>=9, uyku<=1 saat, <1200 kcal, hızlı kilo değişimi)
+     eğitim verisine girmez."
   - "Uç durum örnekleri de normal profillerle üretilir ve pairwise kapsamaya sayılır."
   - "Güvenlik grubunun TAMAMI elle incelenir (Adım 3.6)."

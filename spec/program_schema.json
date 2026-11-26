@@ -42,8 +42,8 @@
               "required": ["exercise_id", "sets", "reps", "weight_kg"],
               "properties": {
                 "exercise_id": {"$ref": "#/$defs/exercise_id"},
-                "sets": {"type": "integer", "minimum": 2, "maximum": 5},
-                "reps": {"type": "integer", "minimum": 4, "maximum": 20},
+                "sets": {"type": "integer", "minimum": 2, "maximum": 5, "description": "Tek tam sayı."},
+                "reps": {"type": "integer", "minimum": 4, "maximum": 20, "description": "Tek tam sayı; aralık değil (\"8-12\" geçersiz)."},
                 "weight_kg": {
                   "type": ["number", "null"], "minimum": 0, "maximum": 500,
                   "description": "Sadece geçmiş performans verisi varsa, son gerçek yüke yakın (0,8-1,15 katı). Yoksa null."

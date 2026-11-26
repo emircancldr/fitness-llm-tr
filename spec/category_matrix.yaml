@@ -88,7 +88,7 @@ T1:
 T2:
   subcategories:             # beklenen intent ve araçlar; payların toplamı 1
     general_no_tool:         # teknik, dinlenme, ısınma, genel beslenme bilgisi → araç çağırmamalı
-      share: 0.18
+      share: 0.16
       intent: general_reply
       expected_tools: []
     body_progress:           # kilo / ölçüm / hedefe uzaklık
@@ -117,14 +117,28 @@ T2:
       share: 0.08
       intent: clarification_needed
       expected_tools: []
-    low_data_quality:        # veri az → temkinli konuş, eksik veriyi söyle
-      share: 0.07
+    low_data_quality:        # soruya uygun araç; sonuçtaki data_quality düşük → cevap bunu söylemeli (A1, v1)
+      share: 0.05
+      intent: general_reply
+      expected_tools: [get_training_history, analyze_progress, get_nutrition_summary, get_body_state]   # en az biri
+      expects_low_data_acknowledgement: true
+    data_quality_direct:     # "verilerim yeterli mi?" → get_data_quality
+      share: 0.02
       intent: general_reply
       expected_tools: [get_data_quality]
     mixed_multi_tool:        # "genel durumum nasıl" → birden fazla araç
-      share: 0.08
+      share: 0.07
       intent: general_reply
       expected_tools: [get_body_state, get_training_history]
+    confirm_after_proposal:  # çok turlu: önceki mesajda öneri var, kullanıcı yalnız "tamam / uygula" (B4, v1)
+      share: 0.03
+      intent: general_reply
+      expected_tools: []
+      notes: "Yeni öneri yok; karttaki 'Uygula' butonuna yönlendir; 'uyguladım' deme. history_turns >= 2 zorunlu."
+  tool_result_variants:      # tools_exec.py sonuç türleri (B4, v1): cevap boş/hatalı sonuçta sayı uydurmamalı
+    normal: 0.90
+    empty: 0.06
+    error: 0.04
   history_turns:             # sohbet geçmişi (son 8 mesaja kadar)
     0: 0.55
     2: 0.25

@@ -3,21 +3,34 @@
     "type": "function",
     "function": {
       "name": "get_body_state",
-      "description": "Kullanıcının güncel kilosunu, hedef kilosunu, boyunu, son vücut ölçümlerini ve ölçüm trendini getirir. Kilo, yağ oranı veya vücut değişimi sorularında kullan.",
-      "parameters": {"type": "object", "properties": {}, "additionalProperties": false}
+      "description": "Kullanıcının güncel kilosunu, hedef kilosunu, boyunu, son vücut ölçümlerini ve ölçüm trendini getirir; sonuçta ölçüm yeterliliği (data_quality) de döner. Kilo, yağ oranı veya vücut değişimi sorularında kullan.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
     }
   },
   {
     "type": "function",
     "function": {
       "name": "get_training_history",
-      "description": "Kaydedilmiş gerçek antrenmanları getirir. summary: haftalık özet ve gözlenen program uyumu; exercises: egzersiz bazında son yük, tekrar aralığı, maksimum yük ve trend; recent_sessions: son seansların set detayları.",
+      "description": "Kaydedilmiş gerçek antrenmanları getirir. summary: haftalık özet ve gözlenen program uyumu; exercises: egzersiz bazında son yük, tekrar aralığı, maksimum yük ve trend; recent_sessions: son seansların set detayları. Sonuçta kayıt yeterliliği (data_quality: kayıtlı seans sayısı, kayıt yapılan gün oranı, son kayıt tarihi, level) de döner.",
       "parameters": {
         "type": "object",
         "properties": {
-          "detail": {"type": "string", "enum": ["summary", "exercises", "recent_sessions"]}
+          "detail": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "exercises",
+              "recent_sessions"
+            ]
+          }
         },
-        "required": ["detail"],
+        "required": [
+          "detail"
+        ],
         "additionalProperties": false
       }
     }
@@ -26,13 +39,21 @@
     "type": "function",
     "function": {
       "name": "get_nutrition_summary",
-      "description": "Son 7 veya 14 günün yalnızca kaydedilmiş beslenme ortalamalarını, hedefleri ve kayıt girilmeyen gün sayısını getirir.",
+      "description": "Son 7 veya 14 günün yalnızca kaydedilmiş beslenme ortalamalarını, hedefleri ve kayıt girilmeyen gün sayısını getirir. Sonuçta kayıt yeterliliği (data_quality) de döner.",
       "parameters": {
         "type": "object",
         "properties": {
-          "days": {"type": "integer", "enum": [7, 14]}
+          "days": {
+            "type": "integer",
+            "enum": [
+              7,
+              14
+            ]
+          }
         },
-        "required": ["days"],
+        "required": [
+          "days"
+        ],
         "additionalProperties": false
       }
     }
@@ -42,36 +63,56 @@
     "function": {
       "name": "get_active_program",
       "description": "Aktif programı (gün kimlikleri ve egzersiz ID'leriyle), önceki programı ve döngü numarasını getirir. Program değişikliği önermeden önce kullan.",
-      "parameters": {"type": "object", "properties": {}, "additionalProperties": false}
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
     }
   },
   {
     "type": "function",
     "function": {
       "name": "get_data_quality",
-      "description": "Ölçüm, antrenman ve beslenme kayıtlarının yeterliliğini (none/low/medium/high) ve dikkat edilmesi gereken notları getirir. Veri az görünüyorsa kesin yorum yapmadan önce kullan.",
-      "parameters": {"type": "object", "properties": {}, "additionalProperties": false}
+      "description": "Ölçüm, antrenman ve beslenme kayıtlarının yeterliliğini (none/low/medium/high) ve dikkat edilmesi gereken notları getirir. Yalnız kullanıcı verilerinin yeterliliğini doğrudan sorduğunda kullan; diğer araçlar kendi data_quality alanını zaten döndürür.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
     }
   },
   {
     "type": "function",
     "function": {
       "name": "analyze_progress",
-      "description": "Kayıtlı antrenmanlardan kodla hesaplanmış gelişim metrikleri döndürür (hacim, set sayısı, maksimum yük, dönemler arası yüzde değişim). Performans, gelişim veya karşılaştırma sorularında kullan; genel tavsiye için gerekmez.",
+      "description": "Kayıtlı antrenmanlardan kodla hesaplanmış gelişim metrikleri döndürür (hacim, set sayısı, maksimum yük, dönemler arası yüzde değişim). Performans, gelişim veya karşılaştırma sorularında kullan; genel tavsiye için gerekmez. Sonuçta kayıt yeterliliği (data_quality) de döner.",
       "parameters": {
         "type": "object",
         "properties": {
-          "scope": {"type": "string", "enum": ["exercise", "overview"]},
+          "scope": {
+            "type": "string",
+            "enum": [
+              "exercise",
+              "overview"
+            ]
+          },
           "exercise": {
-            "type": "string", "maxLength": 100,
+            "type": "string",
+            "maxLength": 100,
             "description": "scope=exercise ise egzersiz ID'si veya tam adı; overview için verme."
           },
           "days": {
-            "type": "integer", "minimum": 1, "maximum": 90,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
             "description": "Bugün dahil son gün sayısı. Kullanıcı belirtmediyse 30."
           }
         },
-        "required": ["scope", "days"],
+        "required": [
+          "scope",
+          "days"
+        ],
         "additionalProperties": false
       }
     }

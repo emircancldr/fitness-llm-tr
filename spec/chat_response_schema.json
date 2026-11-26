@@ -34,13 +34,15 @@
       "then": {
         "properties": {
           "proposed_changes": {"minItems": 1},
-          "requires_confirmation": {"const": true}
+          "requires_confirmation": {"const": true},
+          "preview_summary": {"type": "string", "minLength": 5}
         }
       },
       "else": {
         "properties": {
           "proposed_changes": {"maxItems": 0},
-          "requires_confirmation": {"const": false}
+          "requires_confirmation": {"const": false},
+          "preview_summary": {"type": "null"}
         }
       }
     }

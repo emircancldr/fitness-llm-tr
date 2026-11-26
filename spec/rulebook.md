@@ -40,7 +40,7 @@ sonra izolasyon. Seans süresine göre sondan kırpılır (Bölüm 2).
 - **1 gün:** Haftada 1 gün, her kas grubu için önerilen haftada en az 2 günün altındadır (ACSM).
   Model `rationale` içinde bunu **nazikçe** belirtir ve mümkünse 2 güne çıkmayı önerir; programı yine de
   eksiksiz verir.
-- **7 gün:** 6 kuvvet günü + ortada 1 **aktif toparlanma** günü. Toparlanma gününde set 2, tekrar 12-15,
+- **7 gün:** 6 kuvvet günü + ortada 1 **aktif toparlanma** günü. Toparlanma gününde set 2, tekrar 12-15 aralığında tek bir sayı,
   `weight_kg: null`, ağır bileşik hareket yok, setleri haftalık set sınırına sayılmaz; `cardio_plan`'a o gün için `recovery_walk` (20-30 dk) eklenir.
   Model `rationale` içinde toparlanma gününün nedenini açıklar.
 - Gün etiketleri (`day_label`) iskeletteki anlamı korumalıdır; model kısa bir ek yapabilir
@@ -162,7 +162,8 @@ Katalogda band / vücut ağırlığıyla sırt hareketi (band row, inverted row 
 4. Bir hareket, ait olduğu slotun aday listesinde değil (katalog dışı veya uydurma ID dahil)
 5. Aynı gün içinde tekrarlanan hareket
 6. Set veya tekrar Bölüm 4 aralığının dışında
-7. `weight_kg` geçmiş verisi olmayan harekette null değil; veya son gerçek yükün 0,8-1,15 katı dışında
+7. `weight_kg`: önerilen yük (Bölüm 8) olmayan harekette null değil; veya önerilen yükten fazla; veya önerilen
+   yükten bir kademeden (bir ağırlık adımı ya da %10, hangisi büyükse) daha düşük (`loads.allowed_weight_range`)
 8. Omuz (`shoulders` slotu) 2'den fazla günde
 9. Haftalık direkt set üst sınırı aşıldı (Bölüm 4 tablosu, seviyeye göre)
 10. Kardiyo: katalog dışı ID; profilin ekipmanıyla yapılamıyor; sakatlıkla çelişiyor
@@ -175,6 +176,9 @@ Katalogda band / vücut ağırlığıyla sırt hareketi (band row, inverted row 
 - Aynı hareket haftada 2'den fazla günde
 - 4+ günlük programda legs/glutes/chest/back gruplarından biri haftada 2 günden az
 - `rationale` / `cycle_review` çok genel (profildeki hiçbir kısıta değinmiyor)
+- `rationale` 3 cümleden kısa; veya cycle_review + rationale + changes_from_previous toplamı 1.100 karakterden uzun
+  (uygulama bu metni ~1.200 karakterde kesiyor)
+- Metinde isim, marka veya uygulama adı geçiyor
 
 ## 7. Kardiyo dozu
 
@@ -192,11 +196,22 @@ Genel hedef: haftada 150-300 dk orta şiddet aerobik aktivite (WHO 2020). Progra
 - Ekipman: `gym`/`both` → tüm kardiyo kataloğu; `home`/`minimal` → `outdoor-walk`, `outdoor-run`, `jump-rope`.
 - Sakatlık: `spec/cardio.csv` `contraindicated_injuries` (diz → darbeli kardiyo yok; bel → kürek yok).
 - Kardiyo, kuvvet günlerinin `exercises` listesine yazılmaz; yalnız `cardio_plan`'a.
+- 7 günlük programdaki aktif toparlanma gününün `recovery_walk`'u yukarıdaki seans sayısına dahil değildir.
 
 ## 8. Yük önerisi ve ilerleme
 
-- `weight_kg` yalnız sentetik geçmişte o hareketin performansı varsa yazılır: son en iyi setin yükünün
-  **0,8-1,15** katı, 0,5 kg'a yuvarlanır. Geçmiş yoksa `null` (ilk döngü her zaman `null`).
+- Yükü **kod hesaplar** (`src/loads.py`), model aday satırındaki "önerilen X kg × N" değerini kullanır
+  (v1, 26 Kas; eski "son yükün 0,8-1,15 katı" kuralı tekrar sayısını hesaba katmadığı için kaldırıldı):
+  1. e1RM (Epley) = yük × (1 + tekrar / 30); tekrar 12'den büyükse 12 alınır
+  2. Hedef tekrar = Bölüm 4 aralığının orta noktası (hedef + bileşik/izole)
+  3. Temel yük = e1RM / (1 + hedef tekrar / 30)
+  4. Trend: ilerliyor +%2,5 · durağan %0 · düşüyor −%5 · 4 haftadır kayıt yok −%10 · yeni %0
+  5. Tavan: hedef tekrar ≥ son tekrar ise son yükün en fazla %5, değilse %10 üstü
+  6. Ekipmana göre yuvarlama: barbell / smith / EZ bar / makine / kablo 2,5 kg · dambıl 2 kg · kettlebell 4 kg
+  7. Vücut ağırlığı ve band hareketlerinde, toparlanma gününde ve geçmişi olmayan harekette yük önerilmez → `null`
+- Model önerilen yükü kullanır; reps'i ±2 oynatabilir; ağrı/hassasiyet geri bildirimi veya düşük veri kalitesinde
+  bir kademe düşürür; artırmaz.
+- Örnek: bench 100 kg × 5 (ilerliyor), kas yapma → 95 kg × 8 · bench 100 kg × 3, dayanıklılık → 72,5 kg × 16.
 - İlerleme mantığı (döngü 2+): hedef tekrar aralığının üstüne çıkılmışsa yük artışı (bileşik ~%2,5-5);
   durağanlık / düşüş trendinde aynı yük veya hafif azaltma (deload); düşük veri kalitesinde muhafazakâr kal
   ve bunu `cycle_review`'da söyle. Kayıt olmayan gün "yapılmadı" sayılmaz.
