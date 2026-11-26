@@ -1,0 +1,146 @@
+# Kategori matrisi v1: veri dağılımı ve kapsama hedefleri
+# sampler.py bu dosyayı okur. Sayılar `targets.clean_total`'a göre ölçeklenir (oranlar sabit kalır).
+# Sürüm: v1 · 26 Kasım 2026
+
+version: 1
+
+targets:
+  clean_total: 2000          # temiz eğitim örneği (train + valid). Önce bu hedef bitirilir.
+  stretch: true              # 2.000 bittikten sonra EVREN kotası/zaman kalırsa (30 Kas 23:59'a kadar) aynı oranlarla
+                             # üretilebildiği kadar ek örnek (karar 26 Kas). Ek veri ayrı etiketlenir (batch: stretch).
+  raw_multiplier: 1.4        # validator/dedupe/guard elemesi için fazladan üretim → ~2.800 ham
+  valid_ratio: 0.08          # clean_total içinden valid ayrımı
+  test:                      # eğitimde HİÇ görülmeyen profillerden, ayrı üretilir
+    T1: 60
+    T2: 70
+    edge: 20
+  gold: 20                   # Emircan'ın düzelttiği örnekler, öğretmene örnek, eğitime girmez (data/gold/PLAN.md)
+
+tasks:                       # clean_total içindeki pay
+  T1_program: 0.40           # ~800
+  T2_chat: 0.45              # ~900
+  edge: 0.15                 # ~300 (ayrıntı: edge_cases.yaml)
+
+# ---------------------------------------------------------------------------
+# Profil değişkenleri
+# coverage: cevabı değiştiren değişkenler → pairwise kapsama
+# weights: örnekleme ağırlığı (kapsama tabanı karşılandıktan sonra)
+# ---------------------------------------------------------------------------
+coverage:
+  pairwise_min_k: 3          # coverage değişkenlerinin her değer çifti en az 3 kez (T1 + T2 + edge birlikte)
+  variables:
+    # Ağırlıklar gerçek kullanım dağılımı + nadir değerler için taban ile kalibre edildi (26 Kas).
+    gender:          {male: 0.65, female: 0.35}
+    age_group:       {"18-24": 0.32, "25-34": 0.38, "35-44": 0.16, "45-54": 0.09, "55-65": 0.05}   # hedef kitle 18-34 → %70 (karar 26 Kas)
+    level:           {beginner: 0.45, intermediate: 0.35, advanced: 0.20}
+    goal:            {build_muscle: 0.40, lose_weight: 0.30, strength: 0.12, stay_fit: 0.10, endurance: 0.08}
+    days_per_week:   {1: 0.143, 2: 0.143, 3: 0.143, 4: 0.143, 5: 0.143, 6: 0.143, 7: 0.142}   # eşit (karar 26 Kas)
+    session_minutes: {30: 0.15, 45: 0.25, 60: 0.30, 75: 0.15, 90: 0.15}
+    equipment_access: {gym: 0.45, home: 0.33, both: 0.12, minimal: 0.10}
+    injuries:        # kapsama hesabında tek değer: none / knee / lower_back / shoulder / wrist / multi
+      none: 0.60
+      knee: 0.09
+      lower_back: 0.09
+      shoulder: 0.09
+      wrist: 0.08
+      multi: 0.05    # rastgele 2 sakatlık
+    priority_areas:  # kapsama hesabında ilk öncelik; sayı dağılımı aşağıda
+      none: 0.30
+      chest: 0.10
+      back: 0.10
+      shoulders: 0.10
+      arms: 0.10
+      legs: 0.10
+      glutes: 0.12
+      core: 0.08
+  priority_count: {0: 0.30, 1: 0.50, 2: 0.15, 3: 0.05}
+
+details:                     # kapsamaya girmez, rastgele
+  text_style: {clean: 0.50, casual: 0.35, typos: 0.15}
+  body_composition: {lean_athletic: 0.10, fit_athletic: 0.20, average: 0.35, soft_high_fat: 0.20, high_fat: 0.15}
+  cardio_preference: {likes: 0.35, moderate: 0.40, dislikes: 0.25}
+  stress_level: {low: 0.30, medium: 0.45, high: 0.25}
+  has_preferred_exercises: 0.40
+  has_disliked_exercises: 0.40
+  has_target_weight: 0.55    # lose_weight / build_muscle hedeflerinde 0.85
+  free_text_fill_rate: 0.6   # opsiyonel serbest metin alanlarının dolu olma olasılığı (gerçek uygulamada çoğu boş)
+
+# ---------------------------------------------------------------------------
+# T1: program (iskelet doldurma)
+# ---------------------------------------------------------------------------
+T1:
+  cycle:                     # ilk program mı, geçmişe dayanan devam programı mı
+    first: 0.50              # geçmiş yok → weight_kg null, cycle_review null
+    continuation: 0.50       # sentetik geçmiş + önceki program → ilerleme, değişiklik gerekçesi
+  continuation_history:      # devam programlarında sentetik geçmişin deseni
+    progressing: 0.40
+    plateau: 0.25
+    declining_or_low_adherence: 0.20
+    mixed: 0.15
+  data_quality:              # devam programlarında
+    good: 0.45
+    partial: 0.35
+    poor: 0.20
+
+# ---------------------------------------------------------------------------
+# T2: koç sohbeti (tools + JSON)
+# ---------------------------------------------------------------------------
+T2:
+  subcategories:             # beklenen intent ve araçlar; payların toplamı 1
+    general_no_tool:         # teknik, dinlenme, ısınma, genel beslenme bilgisi → araç çağırmamalı
+      share: 0.18
+      intent: general_reply
+      expected_tools: []
+    body_progress:           # kilo / ölçüm / hedefe uzaklık
+      share: 0.10
+      intent: general_reply
+      expected_tools: [get_body_state]
+    training_performance:    # "bench'te ilerliyor muyum", "geçen hafta ne yaptım"
+      share: 0.18
+      intent: general_reply
+      expected_tools: [get_training_history, analyze_progress]   # en az biri
+    nutrition:               # kayıtlı beslenme ortalamaları
+      share: 0.09
+      intent: general_reply
+      expected_tools: [get_nutrition_summary]
+    revision_swap:           # "X'i sevmedim / dizim hassas, yerine ne koyalım"
+      share: 0.15
+      intent: revision_suggestion
+      expected_tools: [get_active_program]
+      change_type: swap_exercise
+    revision_replace_day:    # "cuma gününü tamamen değiştir"
+      share: 0.07
+      intent: revision_suggestion
+      expected_tools: [get_active_program]
+      change_type: replace_day_exercises
+    clarification:           # belirsiz istek, eksik bilgi
+      share: 0.08
+      intent: clarification_needed
+      expected_tools: []
+    low_data_quality:        # veri az → temkinli konuş, eksik veriyi söyle
+      share: 0.07
+      intent: general_reply
+      expected_tools: [get_data_quality]
+    mixed_multi_tool:        # "genel durumum nasıl" → birden fazla araç
+      share: 0.08
+      intent: general_reply
+      expected_tools: [get_body_state, get_training_history]
+  history_turns:             # sohbet geçmişi (son 8 mesaja kadar)
+    0: 0.55
+    2: 0.25
+    4: 0.12
+    6: 0.08
+  data_quality: {good: 0.40, partial: 0.35, poor: 0.25}
+  has_active_program: 0.85   # revizyon alt kategorilerinde 1.0
+  training_format: two_rows  # her araçlı örnek 2 satır: (a) araç çağrısı turu, (b) tam konuşma + son JSON
+
+# ---------------------------------------------------------------------------
+# Test seti kuralları
+# ---------------------------------------------------------------------------
+test_split:
+  profile_holdout: true      # test profilleri train/valid'de hiç yok
+  stratify_by: [task, T2.subcategories, days_per_week, equipment_access, injuries]
+  prompt_length_groups:      # prefill ölçümü için (Bölüm 11)
+    short: "< 2.5K token"
+    medium: "2.5K - 5K token"
+    long: "> 5K token"

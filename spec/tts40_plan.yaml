@@ -1,0 +1,71 @@
+# TTS-40 test seti planı v1
+# 40 brifing segmenti: 25 sentetik (public) + 15 gerçek (Emircan'ın kendi brifinglerinden, PRIVATE).
+# Sistemler: A = bulut TTS (üretim ayarları), B = yazgı ham, C = yazgı + normalizasyon + sözlük.
+# Sürüm: v1 · 26 Kasım 2026
+
+version: 1
+
+segment_length:              # gerçek ortalama: 348 karakter / segment, 7,2 segment / brifing (G0.5a)
+  sentences: [2, 4]
+  chars: [250, 450]
+
+synthetic:                   # EVREN ile kendi promptumuzla (prompts/tts_text_v1.md), Adım 3.7, 30 Kas'tan önce
+  count: 25
+  public: true
+  segment_types:             # brifing yapısıyla aynı segment türleri
+    intro: 4
+    plan-overview: 4
+    key-points: 4
+    progression: 4
+    previous-cycle-review: 3
+    nutrition: 3
+    closing: 3
+  emotions:                  # 7 duygu etiketi (yazgı'da duygu kontrolü yok → sınırlılık; etiket analiz için)
+    neutral: 4
+    thinking: 3
+    motivating: 4
+    analyzing: 4
+    approving: 3
+    celebrating: 3
+    focused: 4
+  hard_phenomena_min:        # 25 segment genelinde EN AZ kaç segmentte geçmeli (bir segmentte birden fazla olabilir)
+    set_x_reps: 8            # F1/F2: 3x12, 4 x 8, 3×10-12
+    weight_decimal: 8        # F3/F4/F5: 62,5 kg, 82.4 kg, kg'sın
+    exercise_names: 15       # İngilizce egzersiz adı; toplamda en az 40 farklı ad
+    percent: 5
+    rpe_rir: 4               # F11
+    duration_time: 6         # dk, sn, 1:30, dk/hafta (F6/F7)
+    days_dates: 4            # F10, tarihler
+    acronyms_other: 4        # HIIT, BMI, DOMS, zone 2, 1RM, kcal
+    questions: 5             # soru tonlaması
+    long_compound_words: 5   # "dinlenmediğimizden", "kuvvetlendirebileceğimiz"
+  constraints:
+    - "Gerçek kişi adı, marka adı, uygulama adı yok."
+    - "Segment türünün ve duygunun içeriğine uygun, doğal konuşma Türkçesi."
+    - "Zor kalıplar doğal bağlamda geçer, yapay liste olmaz."
+
+real:
+  count: 15
+  public: false              # metin ve ses public repoya girmez; yalnız toplu metrikler raporlanır
+  source: "Emircan'ın kendi hesabındaki brifing segmentleri (SELECT, yalnız kendi user_id'si)"
+  selection: "Farklı brifinglerden, segment türleri dengeli, en az 8'inde sayı/birim veya egzersiz adı geçen"
+  storage: "private/tts40_real/"
+
+references:
+  spoken_form: "Her segment için elle yazılmış/kontrol edilmiş 'okunacak hâl' (tüm sayılar ve kısaltmalar yazıyla). WER/CER referansı budur."
+  critical_items: "Her segment için kritik ifade listesi (sayı, birim, egzersiz adı, akronim) → kritik ifade doğruluğu elle işaretlenir."
+  reviewer: Emircan
+
+metrics:                     # PROJECT_PLAN Bölüm 9.6
+  intelligibility: [WER, CER]          # mlx-whisper large-v3 transkripti vs spoken_form (normalize edilmiş karşılaştırma)
+  critical_accuracy: per_item_correct  # elle
+  naturalness: [UTMOS, listening_test]
+  speed: [RTF, total_time_per_briefing, time_to_first_audio, memory]
+  cost: per_briefing                   # Bölüm 12
+
+listening_test:
+  listeners: [8, 10]         # en az 5 (kesme listesi)
+  clips_per_listener: 12     # 4 segment × 3 sistem, kör, karışık sıra
+  scale: "1-5 doğallık + 1-5 anlaşılırlık"
+  segments_pool: "yalnız sentetik segmentler (public olabilir); gerçek segmentler dinleme testine girmez"
+  form: "Google Form, 9 Ara gönder, 12 Ara kapat"
