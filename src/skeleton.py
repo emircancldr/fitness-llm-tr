@@ -70,6 +70,45 @@ MIN_CANDIDATES = 3
 MAX_CANDIDATES = 12
 MIN_SLOTS_PER_DAY = 3
 
+# Temel (yaygın, koçların sık seçtiği) hareketler: aday sıralamasında öne alınır (28 Kas). Nedeni: katalogda
+# popülerlik bilgisi yok; rastgele sıralamada salon kullanıcısının ilk bacak slotunda squat / leg press
+# çıkmayabiliyor, "snatch" veya "jump squat" gibi teknik/özel hareketler öne geçebiliyordu.
+STAPLES = {
+    # legs
+    "barbell-back-squat", "barbell-front-squat", "leg-press", "hack-squat-machine", "smith-machine-squat",
+    "dumbbell-goblet-squat", "kettlebell-goblet-squat", "barbell-romanian-deadlift", "dumbbell-romanian-deadlift",
+    "bulgarian-split-squat", "dumbbell-lunge", "dumbbell-walking-lunge",
+    "step-up", "lying-leg-curl", "seated-leg-curl", "leg-extension", "standing-calf-raise", "seated-calf-raise",
+    "standing-dumbbell-calf-raise",
+    # glutes
+    "barbell-hip-thrust", "barbell-glute-bridge", "glute-bridge", "single-leg-glute-bridge", "cable-pull-through",
+    "hip-abduction", "cable-glute-kickback", "kettlebell-swing", "bodyweight-glute-kickback",
+    # back
+    "barbell-bent-over-row", "barbell-deadlift", "trap-bar-deadlift", "dumbbell-row", "seated-cable-row",
+    "lat-pulldown-wide-grip", "lat-pulldown-neutral-grip", "pull-up", "chin-up", "machine-row", "t-bar-row",
+    "one-arm-cable-row", "kettlebell-one-arm-row", "back-extension",
+    # chest
+    "barbell-bench-press", "barbell-incline-bench-press", "dumbbell-bench-press", "dumbbell-incline-bench-press",
+    "smith-machine-bench-press", "push-up", "dip-parallel-bars", "cable-chest-fly", "pec-deck-fly", "dumbbell-fly",
+    # shoulders
+    "barbell-overhead-press", "dumbbell-shoulder-press", "seated-dumbbell-shoulder-press", "leverage-shoulder-press",
+    "dumbbell-lateral-raise", "cable-lateral-raise", "machine-lateral-raise", "face-pull", "reverse-pec-deck-fly",
+    "dumbbell-rear-delt-fly", "band-lateral-raise", "band-pull-apart",
+    # biceps
+    "barbell-curl", "dumbbell-curl", "hammer-curl", "ez-bar-curl", "cable-curl", "incline-dumbbell-curl",
+    "machine-bicep-curl", "dumbbell-alternate-bicep-curl", "barbell-preacher-curl",
+    # triceps
+    "tricep-pushdown", "tricep-pushdown-rope", "overhead-cable-triceps-extension",
+    "overhead-dumbbell-triceps-extension", "ez-bar-skullcrusher", "close-grip-bench-press", "triceps-dip",
+    "bench-dip", "dumbbell-tricep-kickback",
+    # forearms
+    "dumbbell-wrist-curl", "barbell-wrist-curl", "cable-wrist-curl",
+    # core
+    "crunch", "cable-crunch", "hanging-leg-raise", "lying-leg-raise", "dead-bug",
+    "bicycle-crunch", "ab-wheel-rollout",
+}
+STAPLE_BONUS = 25
+
 
 def load_catalog(path: Path = CATALOG_PATH) -> pd.DataFrame:
     df = pd.read_csv(path, dtype=str, keep_default_na=False)
@@ -163,6 +202,8 @@ def candidate_ids(catalog: pd.DataFrame, group: str, profile: dict, slot_index: 
         score = rng.random() * 10  # çeşitlilik için küçük rastgelelik
         if r.id in preferred:
             score += 80
+        if r.id in STAPLES:
+            score += STAPLE_BONUS
         if slot_index <= 1 and compound:
             score += 35
         if slot_index >= 3 and not compound:
@@ -188,7 +229,10 @@ def build_task(profile: dict, catalog: pd.DataFrame | None = None, seed: int | N
             chain = [group, FALLBACK[group]] + [g for g in GENERIC_FALLBACK if g not in (group, FALLBACK[group])]
             for chosen_group in chain:
                 cands = candidate_ids(catalog, chosen_group, profile, idx, rng, day["recovery"])
-                if len(cands) >= MIN_CANDIDATES:
+                # Gün içi tekrar yasak: grubun bu günde zaten aldığı slot sayısından fazla benzersiz aday gerekir
+                # (ör. evde 3 sırt hareketi varken çekiş gününün 4. sırt slotu yedek gruba geçer; 28 Kas)
+                same_group = sum(s["muscle_group"] == chosen_group for s in slots)
+                if len(cands) >= MIN_CANDIDATES and len(cands) > same_group:
                     slots.append({"muscle_group": chosen_group, "candidates": cands,
                                   **({"replaced": group} if chosen_group != group else {})})
                     break

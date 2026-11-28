@@ -119,6 +119,11 @@ Her slot için aday = katalogdan (`spec/exercises.csv`):
 Sıralama ve kesme: günün ilk 2 slotunda bileşikler öne, son slotlarda izolasyonlar öne; sevilen hareketler
 öne; ekipman çeşitliliği korunur. Slot başına **en fazla 12** aday.
 
+**Gün içinde benzersiz aday yetmezse** (v1.1, 28 Kas): Bir grubun o gündeki slot sayısı, grubun aday sayısını
+aşamaz (gün içi tekrar yasak olduğundan çözümsüz kalır). Ör. evde 3 sırt hareketi varken çekiş gününün 4. sırt
+slotu aşağıdaki yedek zincirine geçer. Ayrıca aday sıralamasında temel (yaygın) hareketler öne alınır
+(`skeleton.py` `STAPLES`).
+
 **Yetersiz aday (< 3):** slot şu yedek gruba çevrilir; o da yetmezse sırayla `core` → `legs` → `glutes`
 (vücut ağırlığıyla her zaman adayı olan gruplar) denenir; hiçbiri yetmezse slot düşer (gün en az 3 slotla kalır).
 Değiştirilen slot girdide `replaced` alanıyla işaretlenir; model bunu `rationale`'da kısaca açıklar
