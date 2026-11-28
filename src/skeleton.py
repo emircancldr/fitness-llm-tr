@@ -181,7 +181,7 @@ def build_skeleton(profile: dict) -> list[dict]:
 
 # --- Bölüm 5: aday listeleri ---------------------------------------------------------
 def candidate_ids(catalog: pd.DataFrame, group: str, profile: dict, slot_index: int,
-                  rng: random.Random, recovery: bool = False) -> list[str]:
+                  rng: random.Random, recovery: bool = False, history: set[str] | None = None) -> list[str]:
     items = equipment_items(profile)
     injuries = set(profile.get("injuries", []))
     disliked = set(profile.get("disliked_exercise_ids", []))
@@ -204,6 +204,8 @@ def candidate_ids(catalog: pd.DataFrame, group: str, profile: dict, slot_index: 
             score += 80
         if r.id in STAPLES:
             score += STAPLE_BONUS
+        if history and r.id in history:   # devam döngüsü: kaydı olan hareketler adaylarda kalsın (yük önerisi için)
+            score += 30
         if slot_index <= 1 and compound:
             score += 35
         if slot_index >= 3 and not compound:
@@ -228,7 +230,8 @@ def build_task(profile: dict, catalog: pd.DataFrame | None = None, seed: int | N
             # Zincir: slotun kendi grubu → yedek grubu → genel yedekler (Bölüm 5)
             chain = [group, FALLBACK[group]] + [g for g in GENERIC_FALLBACK if g not in (group, FALLBACK[group])]
             for chosen_group in chain:
-                cands = candidate_ids(catalog, chosen_group, profile, idx, rng, day["recovery"])
+                cands = candidate_ids(catalog, chosen_group, profile, idx, rng, day["recovery"],
+                                      history=set(performance) if performance else None)
                 # Gün içi tekrar yasak: grubun bu günde zaten aldığı slot sayısından fazla benzersiz aday gerekir
                 # (ör. evde 3 sırt hareketi varken çekiş gününün 4. sırt slotu yedek gruba geçer; 28 Kas)
                 same_group = sum(s["muscle_group"] == chosen_group for s in slots)

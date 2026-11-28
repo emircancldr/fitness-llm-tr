@@ -30,7 +30,8 @@ from skeleton import STAPLES, build_task, load_catalog
 GENERATOR_VERSION = "context_gen v1"
 ROOT = Path(__file__).resolve().parents[1]
 
-SIM_DAYS = 56            # simülasyon penceresi (8 hafta): son 28 gün vs önceki 28 gün trendi için
+SIM_DAYS = 70            # simülasyon penceresi (10 hafta): trend (28+28 gün) ve analyze_progress (30+30 gün) için
+PROGRAM_MAX_AGE = 56     # aktif programın en fazla yaşı (gün)
 RECENT_DAYS = 42         # "son antrenmanlar" ve antrenman veri kalitesi penceresi
 MEASURE_DAYS = 90        # ölçüm penceresi
 MAX_RECENT_SESSIONS = 8
@@ -73,11 +74,11 @@ QUALITY_PARAMS = {
 
 # Başlangıç güç tahmini: e1RM ≈ vücut ağırlığı × oran (orta seviye erkek, barbell). (bileşik, izole)
 STRENGTH_RATIO = {
-    "legs": (1.3, 0.45), "glutes": (1.4, 0.5), "back": (0.9, 0.4), "chest": (0.95, 0.3),
-    "shoulders": (0.6, 0.15), "biceps": (0.4, 0.3), "triceps": (0.6, 0.3), "forearms": (0.3, 0.25),
-    "core": (0.3, 0.2),
+    "legs": (1.3, 0.55), "glutes": (1.4, 0.6), "back": (0.9, 0.45), "chest": (0.95, 0.4),
+    "shoulders": (0.6, 0.2), "biceps": (0.45, 0.42), "triceps": (0.6, 0.5), "forearms": (0.3, 0.3),
+    "core": (0.4, 0.5),
 }
-EQUIPMENT_FACTOR = {"barbell": 1.0, "smith": 0.95, "ezbar": 0.9, "machine": 1.0, "cable": 0.6,
+EQUIPMENT_FACTOR = {"barbell": 1.0, "smith": 0.95, "ezbar": 0.9, "machine": 1.0, "cable": 0.8,
                     "dumbbell": 0.4, "kettlebell": 0.35}
 LEVEL_STRENGTH = {"beginner": 0.6, "intermediate": 1.0, "advanced": 1.35}
 # İsimdeki anahtar kelimeye göre düzeltme (ilk eşleşen): hafif/teknik hareketler ve ağır kaldırılanlar
@@ -588,7 +589,7 @@ def generate_context(profile: dict, *, cycle: str = "continuation", pattern: str
                              "recent_sessions": [], "exercise_performance": [], "recent_workout_count": 0,
                              "current_week": _week_stats([], today, 0, 7), "previous_week": _week_stats([], today, 7, 14),
                              "observed_adherence": None, "recent_changes": []},
-                   feedback_notes=[])
+                   training_log=[], feedback_notes=[])
         ctx["data_quality"] = data_quality(profile, [], body, nutrition, today, None)
         ctx["meta"] = {"generator": GENERATOR_VERSION, "cycle": "first", "pattern": None, "quality": None, "seed": seed}
         return ctx
@@ -600,7 +601,7 @@ def generate_context(profile: dict, *, cycle: str = "continuation", pattern: str
     if not has_active_program:
         cycle_number = 0
     # program yaşı: çoğunlukla 4-8 hafta; bazen yeni başlamış (10-27 gün)
-    program_age = rng.randint(28, SIM_DAYS) if rng.random() < 0.75 else rng.randint(10, 27)
+    program_age = rng.randint(28, PROGRAM_MAX_AGE) if rng.random() < 0.75 else rng.randint(10, 27)
     program_start = today - timedelta(days=program_age - 1)
 
     active = previous = None
@@ -654,6 +655,8 @@ def generate_context(profile: dict, *, cycle: str = "continuation", pattern: str
         "observed_adherence": adherence,
         "recent_changes": recent_changes,
     }
+    # Tüm kayıtlı seanslar (eski → yeni): analyze_progress bunu kullanır; prompta doğrudan girmez
+    ctx["training_log"] = [{k: v for k, v in s.items() if k != "program_cycle"} for s in sessions]
     ctx["nutrition"] = {k: v for k, v in nutrition.items() if not k.startswith("_")}
     ctx["data_quality"] = data_quality(profile, sessions, body, nutrition, today, history_start)
     if with_feedback is None:
