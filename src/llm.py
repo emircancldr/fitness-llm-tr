@@ -103,13 +103,13 @@ def make_client():
     if not key:
         raise SystemExit("EVREN_API_KEY .env içinde bulunamadı (fitness-llm-tr/.env).")
     return AsyncOpenAI(api_key=key, base_url=os.getenv("EVREN_BASE_URL", "https://evren-llmapi.ssyz.org.tr/v1"),
-                       timeout=240, max_retries=0)
+                       timeout=900, max_retries=0)
 
 
 class Caller:
     """Eşzamanlı çağrı sınırı + 429/5xx için üstel bekleme. Her çağrının ham sonucunu sözlük olarak döndürür."""
 
-    def __init__(self, client, concurrency: int = 8, retries: int = 4, reasoning_effort: str | None = "low"):
+    def __init__(self, client, concurrency: int = 8, retries: int = 8, reasoning_effort: str | None = "low"):
         self.client = client
         self.sem = asyncio.Semaphore(concurrency)
         self.retries = retries
@@ -140,7 +140,7 @@ class Caller:
                 if attempt > self.retries:
                     return {"ok": False, "status": None, "error": f"{type(e).__name__}: {e}"[:600],
                             "latency_s": round(time.time() - t0, 2), "attempts": attempt}
-            await asyncio.sleep(min(60, 4 * 2 ** (attempt - 1)))
+            await asyncio.sleep(min(120, 5 * 2 ** (attempt - 1)))   # 5, 10, 20, 40, 80, 120... sn
 
     @staticmethod
     def _pack(resp, latency: float, attempts: int) -> dict:

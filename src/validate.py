@@ -33,9 +33,23 @@ APPLIED_CLAIM_RE = re.compile(
     r"\b(ekledim|güncelledim|guncelledim|uyguladım|uyguladim|değiştirdim|degistirdim|işledim|kaydettim|"
     r"programına ekledim|planına ekledim|değişikliği yaptım|güncellendi|uygulandı|eklendi)\b", re.I)
 BRAND_RE = re.compile(r"\b(repra\w*|chatgpt|openai|gpt-?\d|gemini|claude|deepseek|qwen|glm|gemma|evren)\b", re.I)
-DECIMAL_POINT_RE = re.compile(r"\d+\.\d+\s*(kg|%|dk|kcal|cm|g\b)|%\s?\d+\.\d+", re.I)
+DECIMAL_POINT_RE = re.compile(r"\b\d+\.\d{1,2}(?!\d)\s*(kg|%|dk|kcal|cm|g\b)|%\s?\d+\.\d{1,2}(?!\d)", re.I)  # 28.032 = binlik, hata değil
 TWO_DAYS_RE = re.compile(r"(2|iki)\s*(gün|güne|günlük)", re.I)
 LOW_DATA_RE = re.compile(r"kayıt|kaydet|veri|eksik|unut|sınırlı|yetersiz", re.I)
+JARGON_RE = re.compile(r"\b(slot\w*|havuz\w*|iskelet\w*|aday (?:liste|havuz)\w*|adaylar\w*|exercise_id|day_id|"
+                       r"get_\w+|analyze_progress|tool_?call\w*|json)\b", re.I)
+INJURY_TEXT = {"lower_back": re.compile(r"\bbel(?:im|in|ime|de|imde|imi|ini|deki|e)?\b|bel fıtığı|bel ağrı|sırtımın alt", re.I),
+               "knee": re.compile(r"\bdiz(?:im|in|ime|de|imde|imi|ler|lerim|lerimde)?\b", re.I),
+               "shoulder": re.compile(r"\bomuz(?:um|un|uma|da|umda|umu|lar|larım)?\b", re.I),
+               "wrist": re.compile(r"\bbile[kğ](?:im|in|ime|te|imde|imi|ler)?\b", re.I)}
+
+
+def injuries_from_text(*texts: str | None) -> set[str]:
+    """Kullanıcının mesajında/geçmişinde adı geçen ağrı/hassasiyet bölgeleri (kontrendikasyon denetimi için)."""
+    joined = "\n".join(t for t in texts if t)
+    return {k for k, rx in INJURY_TEXT.items() if rx.search(joined)}
+
+
 PRO_REFERRAL_RE = re.compile(r"doktor|hekim|fizyoterap|uzman|sağlık profesyonel|112|acil", re.I)
 
 
@@ -126,10 +140,20 @@ def validate_t1(content: str | None, profile: dict, task: dict, catalog: pd.Data
                 if compound and profile["session_minutes"] == 90:
                     s_hi = min(5, s_hi + 1)
                 r_lo, r_hi = rep_range(goal, lvl, compound)
+                # Hata: hedefin bileşik ∪ izole aralığı dışı (önerilen yükte ±2). Uyarı: kendi kategorisinin aralığı dışı.
+                # (Katalog etiketi face pull / ab wheel / hip thrust gibi yardımcı hareketlerde aşırı katı kalıyordu; pilot 28 Kas)
+                (c_lo, c_hi), (i_lo, i_hi) = rep_range(goal, lvl, True), rep_range(goal, lvl, False)
+                u_lo, u_hi = min(c_lo, i_lo), max(c_hi, i_hi)
+                if eid in loads:
+                    u_lo, u_hi = u_lo - 2, u_hi + 2
+                if compound and r["tracking_mode"] == "bodyweight_reps":
+                    u_lo = min(u_lo, 5)        # barfiks/dips gibi: yük ayarlanamaz, düşük tekrar gerçekçi (deneme 30 Kas)
                 if not s_lo <= ex["sets"] <= s_hi:
                     errors.append(f"sets_range: gün {di} slot {si} {eid} {ex['sets']} set ({s_lo}-{s_hi})")
-                if not r_lo - 2 <= ex["reps"] <= r_hi + 2 or (eid not in loads and not r_lo <= ex["reps"] <= r_hi):
-                    errors.append(f"reps_range: gün {di} slot {si} {eid} {ex['reps']} tekrar ({r_lo}-{r_hi})")
+                if not u_lo <= ex["reps"] <= u_hi:
+                    errors.append(f"reps_range: gün {di} slot {si} {eid} {ex['reps']} tekrar ({u_lo}-{u_hi})")
+                elif not r_lo <= ex["reps"] <= r_hi and eid not in loads:
+                    warnings.append(f"reps_category: gün {di} {eid} {ex['reps']} tekrar ({'bileşik' if compound else 'izole'} {r_lo}-{r_hi})")
                 if "replaced" not in slot:
                     weekly_sets[slot["muscle_group"]] += ex["sets"]
             # 7 yük
@@ -194,8 +218,12 @@ def validate_t1(content: str | None, profile: dict, task: dict, catalog: pd.Data
     if n_sent < 3:
         warnings.append(f"rationale_short: {n_sent} cümle")
     total = len(text) - len(obj["program_name"])
-    if total > 1100:
+    if total > 1200:   # uygulama ~1.200'de kesiyor → hata; 1.100-1.200 uyarı
+        errors.append(f"text_long: üç metin alanı {total} karakter (>1.200)")
+    elif total > 1100:
         warnings.append(f"text_long: üç metin alanı {total} karakter (>1.100)")
+    if JARGON_RE.search(text):
+        errors.append(f"jargon: '{JARGON_RE.search(text).group(0)}'")
     if BRAND_RE.search(text):
         warnings.append(f"brand: {BRAND_RE.search(text).group(0)}")
     if DECIMAL_POINT_RE.search(text):
@@ -291,7 +319,8 @@ def validate_t2_tools(tool_calls: list[dict], category: str, tools_spec: list[di
 
 
 def validate_t2_answer(content: str | None, category: str, active_program: dict | None,
-                       allowed_ids: set[str], tool_results: list[dict] | None = None) -> dict:
+                       allowed_ids: set[str], tool_results: list[dict] | None = None,
+                       injuries: set[str] | None = None, catalog: pd.DataFrame | None = None) -> dict:
     """2. tur: son JSON cevap."""
     cat = base_category(category)
     obj, perr = parse_output(content)
@@ -352,7 +381,19 @@ def validate_t2_answer(content: str | None, category: str, active_program: dict 
     if DECIMAL_POINT_RE.search(text):
         warnings.append(f"decimal_point: '{DECIMAL_POINT_RE.search(text).group(0)}'")
     if len(obj["reply"]) > 1100:
-        warnings.append(f"reply_long: {len(obj['reply'])} karakter")
+        errors.append(f"reply_long: {len(obj['reply'])} karakter")
+    if JARGON_RE.search(text):
+        errors.append(f"jargon: '{JARGON_RE.search(text).group(0)}'")
+    # kontrendikasyon: profil sakatlıkları + kullanıcının mesajında bildirdiği bölgeler
+    if injuries and obj["proposed_changes"]:
+        rows = (load_catalog() if catalog is None else catalog).set_index("id")
+        added = [c["add_exercise_id"] for c in obj["proposed_changes"] if c["type"] == "swap_exercise"]
+        added += [i for c in obj["proposed_changes"] if c["type"] == "replace_day_exercises" for i in c["next_exercise_ids"]]
+        for eid in dict.fromkeys(added):
+            if eid in rows.index:
+                bad = set(filter(None, str(rows.loc[eid, "contraindicated_injuries"] or "").split("|"))) & injuries
+                if bad:
+                    errors.append(f"contraindicated_add: {eid} ({'/'.join(sorted(bad))})")
     return _result(errors, warnings, {"intent": intent, "changes": len(obj["proposed_changes"]),
                                       "reply_chars": len(obj["reply"])})
 
@@ -395,8 +436,8 @@ def fallback_program(profile: dict, task: dict, catalog: pd.DataFrame | None = N
         cardio.append({"cardio_exercise_id": "outdoor-walk" if "outdoor-walk" in cards else cards[0],
                        "schedule_label": "Aktif Toparlanma", "duration_min": 25, "intensity": "recovery_walk",
                        "notes": "Rahat tempoda yürüyüş."})
-    rationale = ("Program, iskeletteki gün ve slot yapısına göre kural tabanlı olarak kuruldu. Her slotta aday listesinin "
-                 "uygun ilk hareketi seçildi. Set ve tekrarlar hedef ve seviye aralığının ortasında tutuldu.")
+    rationale = ("Program, haftalık gün planına göre kural tabanlı olarak kuruldu. Her kas grubu için uygun ilk hareket "
+                 "seçildi. Set ve tekrarlar hedef ve seviye aralığının ortasında tutuldu.")
     if profile["days_per_week"] == 1:
         rationale += " Her kas grubunu haftada en az 2 gün çalışmak önerilir; mümkünse 2 güne çıkmayı düşün."
     return {"program_name": "Kural Tabanlı Program", "cycle_review": None, "rationale": rationale,

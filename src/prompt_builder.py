@@ -27,7 +27,7 @@ from skeleton import CARDIO_PATH, candidate_ids, cardio_candidates, load_catalog
 ROOT = Path(__file__).resolve().parents[1]
 SECTION_RE = re.compile(r"^## (SYSTEM|TEACHER_NOTES|USER_TEMPLATE)\s*$", re.M)
 
-PROMPT_FILES = {"T1": "teacher_program_v1.md", "T2": "teacher_chat_a_v1.md", "Q": "teacher_chat_q_v1.md"}
+PROMPT_FILES = {"T1": "teacher_program_v2.md", "T2": "teacher_chat_a_v2.md", "Q": "teacher_chat_q_v1.md"}
 
 GOAL_TR = {"lose_weight": "kilo vermek", "build_muscle": "kas yapmak", "stay_fit": "formda kalmak",
            "strength": "güç kazanmak", "endurance": "dayanıklılık"}

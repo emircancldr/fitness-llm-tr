@@ -25,9 +25,9 @@ sonra izolasyon. Seans süresine göre sondan kırpılır (Bölüm 2).
 | | Tam Vücut B | glutes, back, chest, legs, biceps, triceps, core |
 | | Tam Vücut C | legs, back, chest, glutes, shoulders, core, biceps |
 | **4** | Alt Vücut A · Quad & Kalça | legs, glutes, legs, glutes, legs, core, glutes |
-| | Üst Vücut A · İtiş Ağırlıklı | chest, back, chest, back, shoulders, triceps, biceps |
+| | Üst Vücut A | chest, back, chest, back, shoulders, triceps, biceps |
 | | Alt Vücut B · Kalça & Arka Bacak | glutes, legs, glutes, legs, legs, core, legs |
-| | Üst Vücut B · Çekiş Ağırlıklı | back, chest, back, chest, shoulders, biceps, triceps |
+| | Üst Vücut B | back, chest, back, chest, shoulders, biceps, triceps |
 | **5** | Alt Vücut A · Quad & Kalça | (4 gündeki Alt A) |
 | | İtiş · Göğüs & Omuz | chest, chest, shoulders, chest, shoulders, triceps, triceps |
 | | Çekiş · Sırt & Biceps | back, back, back, biceps, back, biceps, core |
@@ -44,7 +44,7 @@ sonra izolasyon. Seans süresine göre sondan kırpılır (Bölüm 2).
   `weight_kg: null`, ağır bileşik hareket yok, setleri haftalık set sınırına sayılmaz; `cardio_plan`'a o gün için `recovery_walk` (20-30 dk) eklenir.
   Model `rationale` içinde toparlanma gününün nedenini açıklar.
 - Gün etiketleri (`day_label`) iskeletteki anlamı korumalıdır; model kısa bir ek yapabilir
-  (ör. "Üst Vücut A · İtiş Ağırlıklı (göğüs öncelikli)") ama gün türünü değiştiremez.
+  (ör. "Üst Vücut A (göğüs öncelikli)") ama gün türünü değiştiremez.
 
 ## 2. Seans süresi → slot sayısı
 

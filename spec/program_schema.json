@@ -55,7 +55,7 @@
       }
     },
     "cardio_plan": {
-      "type": "array", "maxItems": 4,
+      "type": "array", "maxItems": 5,
       "items": {
         "type": "object",
         "additionalProperties": false,

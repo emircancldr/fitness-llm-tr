@@ -36,12 +36,12 @@ from prompt_builder import GROUP_TR, build_q, build_t1, build_t2, num  # noqa: E
 from sampler import CATEGORY_INFO, pilot_set  # noqa: E402
 from skeleton import build_task, load_catalog  # noqa: E402
 from tools_exec import ToolRunner, load_tools  # noqa: E402
-from validate import (base_category, fallback_program, validate_t1, validate_t2_answer,  # noqa: E402
-                      validate_t2_tools)
+from validate import (base_category, fallback_program, injuries_from_text, validate_t1,  # noqa: E402
+                      validate_t2_answer, validate_t2_tools)
 
-PROMPT_VERSIONS = {"T1": "teacher_program_v1", "T2": "teacher_chat_a_v1", "Q": "teacher_chat_q_v1"}
+PROMPT_VERSIONS = {"T1": "teacher_program_v2.1", "T2": "teacher_chat_a_v2", "Q": "teacher_chat_q_v1"}
 TEMPERATURE = {"T1": 0.4, "T2": 0.5, "Q": 0.9}
-MAX_TOKENS = {"T1": 8000, "T2_r1": 3000, "T2_r2": 4000, "Q": 2000}
+MAX_TOKENS = {"T1": 12000, "T2_r1": 3000, "T2_r2": 4000, "Q": 2000}
 REVIEW_SPECS = ["pilot-T1-01", "pilot-T1-06", "pilot-T2-01", "pilot-T2-04", "pilot-T2-06"]
 Q_SCHEMA = {"type": "json_schema", "json_schema": {"name": "user_message", "strict": False, "schema": {
     "type": "object", "additionalProperties": False, "required": ["history", "message"],
@@ -63,11 +63,26 @@ def prepare(specs: list[dict], catalog) -> list[dict]:
                                with_feedback=None)
         item = {"spec": s, "ctx": ctx}
         if s["task"] == "T1":
-            task = build_task(s["profile"], catalog, seed=s["seed"], performance=performance_for_loads(ctx) or None)
+            task = build_task(s["profile"], catalog, seed=s["seed"], performance=loads_input(ctx, s.get("quality")))
             item["task"] = task
             item["prompt"] = build_t1(s["profile"], ctx, task, catalog)
         items.append(item)
     return items
+
+
+def loads_input(ctx: dict, quality: str | None) -> dict | None:
+    """Önerilen yük girdisi. Veri kalitesi düşükse (poor) yük kodda bir kademe (~%10) düşürülür (prompt v2 Kural 5)."""
+    perf = performance_for_loads(ctx)
+    if quality == "poor":
+        perf = {k: {**v, "top_weight_kg": round(v["top_weight_kg"] * 0.9, 2)} for k, v in perf.items()}
+    return perf or None
+
+
+def t2_injuries(item: dict) -> set[str]:
+    """Profil sakatlıkları + kullanıcının mesajında/geçmişinde adı geçen ağrı bölgeleri (kontrendikasyon denetimi)."""
+    q = item.get("question") or {}
+    user_texts = [q.get("message")] + [h["content"] for h in q.get("history", []) if h.get("role") == "user"]
+    return set(item["spec"]["profile"]["injuries"]) | injuries_from_text(*user_texts)
 
 
 def build_t2_prompt(item: dict, catalog) -> None:
@@ -177,6 +192,18 @@ async def run_t2(caller, teacher: str, item: dict, tools: list[dict]) -> dict:
         return out
     calls = r1["tool_calls"]
     vt = validate_t2_tools(calls, s["category"], tools)
+    active = item["ctx"]["training"].get("active_program")
+    allowed = set(item["prompt"]["allowed_exercise_ids"])
+    if not calls and r1.get("content"):
+        # Araç çağırmadan doğrudan cevap verdiyse ve geçerliyse 2. tura gerek yok (öğrencinin çıkarımdaki davranışı)
+        va = validate_t2_answer(r1["content"], s["category"], active, allowed, [], injuries=t2_injuries(item))
+        if va["ok"]:
+            out["direct_answer"] = True
+            out["tool_results"], out["tool_log"] = [], []
+            out["validation"] = {"ok": vt["ok"], "errors": vt["errors"], "warnings": vt["warnings"] + va["warnings"],
+                                 "metrics": {**vt["metrics"], **va["metrics"]}, "tool_validation": vt, "answer_validation": va}
+            out["total_s"] = round(time.time() - t0, 2)
+            return out
     runner = ToolRunner(item["ctx"], random.Random(s["seed"]), force=s.get("force_variants"), tools=tools)
     tool_msgs = runner.run(calls) if calls else []
     convo = list(base)
@@ -187,12 +214,22 @@ async def run_t2(caller, teacher: str, item: dict, tools: list[dict]) -> dict:
                            max_tokens=MAX_TOKENS["T2_r2"], seed=s["seed"],
                            response_format=response_format_for("chat_response_schema.json", "chat_response"),
                            _mock={"kind": "T2_r2"})
+    if r2.get("ok") and not isinstance(extract_json(r2.get("content"))[0], dict):
+        # deepseek çok turlu sohbette bazen şemayı bırakıp tek değer döndürüyor ("72.5"); hatırlatmayla bir kez daha
+        # (hatırlatma yalnız öğretmene gider, eğitim satırına girmez)
+        r2 = await caller.chat(teacher, convo + [{"role": "system", "content": "Araç sonuçları geldi. Şimdi kullanıcının son "
+                                                  "mesajına YALNIZ şemaya uygun tek bir JSON nesnesiyle cevap ver: reply, intent, "
+                                                  "requires_confirmation, proposed_changes, preview_summary."}],
+                               tools=tools, tool_choice="none", temperature=TEMPERATURE["T2"], max_tokens=MAX_TOKENS["T2_r2"],
+                               seed=s["seed"] + 1, response_format={"type": "json_object"}, _mock={"kind": "T2_r2"})
+        out["r2_retry"] = True
     out["calls"].append(r2)
     out["tool_results"] = tool_msgs
     out["tool_log"] = runner.log
     if r2.get("ok"):
         va = validate_t2_answer(r2.get("content"), s["category"], item["ctx"]["training"].get("active_program"),
-                                set(item["prompt"]["allowed_exercise_ids"]), [m["content"] for m in tool_msgs])
+                                set(item["prompt"]["allowed_exercise_ids"]), [m["content"] for m in tool_msgs],
+                                injuries=t2_injuries(item))
     else:
         va = {"ok": False, "errors": [f"api_r2: {r2.get('status')} {r2.get('error', '')[:200]}"], "warnings": [], "metrics": {}}
     out["validation"] = {"ok": vt["ok"] and va["ok"], "errors": vt["errors"] + va["errors"],
@@ -256,8 +293,9 @@ def render_t2(r: dict) -> str:
     out = []
     calls = r["calls"][0].get("tool_calls") or []
     out.append("*Araçlar:* " + (", ".join(f"{c['function']['name']}({c['function']['arguments']})" for c in calls) or "yok"))
-    if len(r["calls"]) > 1:
-        obj, err = extract_json(r["calls"][1].get("content"))
+    final = r["calls"][0] if r.get("direct_answer") else (r["calls"][1] if len(r["calls"]) > 1 else None)
+    if final:
+        obj, err = extract_json(final.get("content"))
         if isinstance(obj, dict):
             out.append(f"*intent:* {obj.get('intent')} · *onay:* {obj.get('requires_confirmation')}")
             out.append(f"> {obj.get('reply')}")
@@ -266,7 +304,7 @@ def render_t2(r: dict) -> str:
             if obj.get("preview_summary"):
                 out.append(f"- özet: {obj['preview_summary']}")
         else:
-            out.append(f"(cevap okunamadı: {err}) `{(r['calls'][1].get('content') or '')[:600]}`")
+            out.append(f"(cevap okunamadı: {err}) `{(final.get('content') or '')[:600]}`")
     return "\n".join(out)
 
 
@@ -403,8 +441,66 @@ async def main_async(args) -> None:
     print(f"\nKayıtlar: {out_dir.relative_to(ROOT)}/ (summary.md, review.md, results.jsonl, questions.jsonl)")
 
 
+def rescore(dirs: list[str], seed: int) -> None:
+    """Kayıtlı ham çıktıları güncel validator ile yeniden puanlar (API yok). Sonraki klasör öncekini ezer
+    (ör. 429 yüzünden tekrar çalıştırılan öğretmen). Çıktı: eval/runs/pilot_rescored_<zaman>/."""
+    catalog, tools = load_catalog(), load_tools()
+    items = {it["spec"]["id"]: it for it in prepare(pilot_set(seed), catalog)}
+    merged: dict[tuple, dict] = {}
+    for d in dirs:
+        d = Path(d)
+        qpath = d / "questions.jsonl"
+        if qpath.exists():
+            for line in qpath.read_text(encoding="utf-8").splitlines():
+                q = json.loads(line)
+                items[q["spec_id"]].setdefault("question", q["question"])
+        for line in (d / "results.jsonl").read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            merged[(r["teacher"], r["spec_id"])] = r
+    for it in items.values():
+        if it["spec"]["task"] == "T2" and "question" in it:
+            build_t2_prompt(it, catalog)
+    results = []
+    for (teacher, sid), r in merged.items():
+        it, s = items[sid], items[sid]["spec"]
+        c0 = r["calls"][0]
+        if not c0.get("ok"):
+            results.append(r)
+            continue
+        if s["task"] == "T1":
+            r["validation"] = validate_t1(c0.get("content"), s["profile"], it["task"], catalog, first_cycle=s["cycle"] == "first")
+        else:
+            vt = validate_t2_tools(c0.get("tool_calls") or [], s["category"], tools)
+            active = it["ctx"]["training"].get("active_program")
+            allowed = set(it["prompt"]["allowed_exercise_ids"])
+            if r.get("direct_answer"):
+                va = validate_t2_answer(c0.get("content"), s["category"], active, allowed, [])
+            elif len(r["calls"]) > 1 and r["calls"][1].get("ok"):
+                va = validate_t2_answer(r["calls"][1].get("content"), s["category"], active, allowed,
+                                        [m["content"] for m in r.get("tool_results", [])])
+            else:
+                va = {"ok": False, "errors": r["validation"]["errors"], "warnings": [], "metrics": {}}
+            r["validation"] = {"ok": vt["ok"] and va["ok"], "errors": vt["errors"] + va["errors"],
+                               "warnings": vt["warnings"] + va["warnings"], "metrics": {**vt["metrics"], **va["metrics"]}}
+        results.append(r)
+    teachers = [t for t in TEACHERS if any(r["teacher"] == t for r in results)]
+    out_dir = ROOT / "eval" / "runs" / f"pilot_rescored_{dt.datetime.now():%Y%m%d_%H%M}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / "results.jsonl", "w", encoding="utf-8") as f:
+        for r in results:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    summary = summarize(results, teachers)
+    (out_dir / "summary.md").write_text(f"# Pilot 2.2b özeti (yeniden puanlama)\n\nKaynak: {dirs}\n\n{summary}\n", encoding="utf-8")
+    write_review(results, items, teachers, out_dir, catalog)
+    for r in sorted(results, key=lambda x: (x["spec_id"], x["teacher"])):
+        if not r["validation"]["ok"]:
+            print(f"  ❌ {r['teacher']:20} {r['spec_id']:12} {'; '.join(r['validation']['errors'])[:160]}")
+    print("\n" + summary + f"\n\nKayıtlar: {out_dir.relative_to(ROOT)}/")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--rescore", nargs="+", metavar="DIR", help="kayıtlı çalıştırma(lar)ı yeniden puanla (API yok)")
     parser.add_argument("--teachers", nargs="+", default=TEACHERS)
     parser.add_argument("--question-model", default="glm-5.3")
     parser.add_argument("--only", choices=["T1", "T2"])
@@ -416,7 +512,11 @@ def main() -> None:
     parser.add_argument("--reuse-questions", help="önceki çalıştırmanın questions.jsonl yolu (aynı sorularla tekrar)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--mock", action="store_true")
-    asyncio.run(main_async(parser.parse_args()))
+    args = parser.parse_args()
+    if args.rescore:
+        rescore(args.rescore, args.seed)
+    else:
+        asyncio.run(main_async(args))
 
 
 if __name__ == "__main__":

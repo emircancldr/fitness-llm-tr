@@ -77,7 +77,9 @@ def suggested_load(perf: dict, equipment: str, tracking_mode: str, is_compound: 
 def allowed_weight_range(suggested_kg: float, equipment: str) -> tuple[float, float]:
     """Validator: model önerilen yükü kullanır veya bir kademe düşürür (bir adım ya da ~%10, hangisi büyükse)."""
     step = LOAD_STEP.get(equipment) or 0.5
-    return (max(0.0, suggested_kg - max(step, 0.10 * suggested_kg)), suggested_kg)
+    lo = suggested_kg - max(step, 0.10 * suggested_kg)
+    lo = (lo // step) * step          # ağırlık adımına aşağı yuvarla (40 kg → 35 kg kabul, 2,5 kg adım)
+    return (max(0.0, lo), suggested_kg)
 
 
 if __name__ == "__main__":
