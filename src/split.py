@@ -1,4 +1,4 @@
-"""4.1 Veri dondurma: data/clean/clean.jsonl → data/final/{train,valid,test}.jsonl + MANIFEST.json
+"""4.1 Veri dondurma: data/clean/filtered.jsonl (dedupe + postfilter) → data/final/{train,valid,test}.jsonl + MANIFEST.json
 
 - train/valid: katmanlı ayrım (görev + kategori), valid oranı category_matrix.yaml `targets.valid_ratio` (0,08).
   Her örnek ayrı sentetik profil olduğundan profil sızıntısı yok; test seti zaten ayrı profillerle planlandı.
@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-CLEAN = ROOT / "data" / "clean" / "clean.jsonl"
+CLEAN = ROOT / "data" / "clean" / "filtered.jsonl"
 FINAL = ROOT / "data" / "final"
 TEST_PLAN = ROOT / "data" / "test" / "test_plan.jsonl"
 TEST_Q = ROOT / "data" / "test" / "questions.jsonl"
@@ -109,7 +109,7 @@ def main() -> None:
     valid_ratio = matrix["targets"]["valid_ratio"]
     recs = read_jsonl(CLEAN)
     if not recs:
-        raise SystemExit("data/clean/clean.jsonl boş: önce src/dedupe.py")
+        raise SystemExit("data/clean/filtered.jsonl boş: önce src/dedupe.py ve src/postfilter.py")
 
     rng = random.Random(args.seed)
     groups = defaultdict(list)
@@ -155,6 +155,9 @@ def main() -> None:
         "by_teacher": dict(Counter(r["teacher"] for r in recs)),
         "by_question_model": dict(Counter(r.get("question_model") for r in recs if r["task"] == "T2")),
         "prompt_versions": dict(Counter(r["prompt_version"] for r in recs)),
+        "source": "data/clean/filtered.jsonl",
+        "repaired": dict(Counter(x for r in recs for x in r.get("postfilter", {}).get("repaired", []))),
+        "exclude_lists": {f.name: sha256(f) for f in sorted((ROOT / "data" / "clean").glob("exclude_*.txt"))},
         "sha256": {f: sha256(FINAL / f) for f in files},
     }
     (FINAL / "MANIFEST.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")

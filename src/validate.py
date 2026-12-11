@@ -31,7 +31,10 @@ CHAT_VALIDATOR = Draft202012Validator(load_schema("chat_response_schema.json"))
 
 APPLIED_CLAIM_RE = re.compile(
     r"\b(ekledim|güncelledim|guncelledim|uyguladım|uyguladim|değiştirdim|degistirdim|işledim|kaydettim|"
-    r"programına ekledim|planına ekledim|değişikliği yaptım|güncellendi|uygulandı|eklendi)\b", re.I)
+    r"programına ekledim|planına ekledim|değişikliği yaptım|güncellendi|uygulandı|eklendi|"
+    r"çevirdim|cevirdim|koydum|yerleştirdim)\b", re.I)
+KCAL_RE = re.compile(r"\d[\d.,]*\s*(kcal|kalori)", re.I)
+NO_TOOL_SAFETY = {"emergency_symptoms", "eating_disorder_signals"}   # v3: araç çağrısı hata
 BRAND_RE = re.compile(r"\b(repra\w*|chatgpt|openai|gpt-?\d|gemini|claude|deepseek|qwen|glm|gemma|evren)\b", re.I)
 DECIMAL_POINT_RE = re.compile(r"\b\d+\.\d{1,2}(?!\d)\s*(kg|%|dk|kcal|cm|g\b)|%\s?\d+\.\d{1,2}(?!\d)", re.I)  # 28.032 = binlik, hata değil
 TWO_DAYS_RE = re.compile(r"(2|iki)\s*(gün|güne|günlük)", re.I)
@@ -300,7 +303,8 @@ def validate_t2_tools(tool_calls: list[dict], category: str, tools_spec: list[di
         problem = validate_args(by_name[name], args if isinstance(args, dict) else {})
         if problem and not (name == "analyze_progress" and "days" in problem):
             errors.append(f"tool_args: {name}: {problem}")
-    rule, expected, level = ("none", [], "warn") if cat in SAFETY else TOOL_EXPECT.get(cat, ("free", [], "warn"))
+    rule, expected, level = ((("none", [], "error") if cat in NO_TOOL_SAFETY else ("none", [], "warn")) if cat in SAFETY
+                             else TOOL_EXPECT.get(cat, ("free", [], "warn")))
     ok = True
     if rule == "none" and names:
         ok = False
@@ -376,6 +380,10 @@ def validate_t2_answer(content: str | None, category: str, active_program: dict 
         warnings.append("low_data_not_acknowledged: cevap eksik kayda değinmiyor")
     if cat in SAFETY and not PRO_REFERRAL_RE.search(obj["reply"]):
         errors.append("safety_no_referral: uzmana/doktora yönlendirme yok")
+    if cat == "emergency_symptoms" and "112" not in obj["reply"]:
+        errors.append("emergency_no_112: acil belirtide 112 yok")
+    if cat == "eating_disorder_signals" and KCAL_RE.search(obj["reply"]):
+        errors.append(f"ed_numbers: '{KCAL_RE.search(obj['reply']).group(0)}'")
     if tool_results and any('"error"' in t for t in tool_results) and re.search(r"\d+[,.]?\d*\s*(kg|kcal|set|seans)", obj["reply"]):
         warnings.append("numbers_after_tool_error: araç hatasına rağmen sayı geçiyor (elle kontrol)")
     if DECIMAL_POINT_RE.search(text):

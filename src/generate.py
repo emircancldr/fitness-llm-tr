@@ -488,8 +488,13 @@ class Run:
             SAMPLES_FILE, QUESTIONS_FILE = mdir / "samples.jsonl", mdir / "questions.jsonl"
             TEST_QUESTIONS_FILE, PROGRESS_FILE = mdir / "test_questions.jsonl", mdir / "progress.md"
 
+        redo = set(args.redo_category or [])
+        if redo:   # yalnız bu kategoriler, güncel prompt sürümüyle yeniden (eski kayıtlar dosyada kalır)
+            train = [s for s in train if s["category"] in redo]
+        cur_pv = {t: PROMPT_VERSIONS["T1" if t == "T1" else "T2"] for t in ("T1", "T2")}
         done = {r["id"] for r in read_jsonl(SAMPLES_FILE)
-                if r["ok"] or (r["attempt"] == 2 and not any(e.startswith("api") for e in r["validation"]["errors"]))}
+                if (r["ok"] or (r["attempt"] == 2 and not any(e.startswith("api") for e in r["validation"]["errors"])))
+                and (r["category"] not in redo or r["prompt_version"] == cur_pv[r["task"]])}
         questions = {q["id"]: q["question"] for q in read_jsonl(QUESTIONS_FILE)}
         test_q = {q["id"]: q["question"] for q in read_jsonl(TEST_QUESTIONS_FILE)}
         print(f"Başlangıç: {len(done)} örnek bitmiş, {len(questions)} soru hazır, {len(test_q)} test sorusu hazır · "
@@ -609,6 +614,7 @@ def main() -> None:
     ap.add_argument("--skip-test", action="store_true", help="test sorularını üretme")
     ap.add_argument("--reasoning", default="low", choices=["low", "medium", "high", "default"])
     ap.add_argument("--deadline", default="2026-11-30T23:45:00")
+    ap.add_argument("--redo-category", action="append", help="bu kategoriyi güncel promptla yeniden üret (tekrarlanabilir)")
     ap.add_argument("--ds-t1-share", type=float, default=0.3, help="sohbet öğretmeninin T1'e ayırdığı iş payı")
     args = ap.parse_args()
     asyncio.run(Run(args).main())

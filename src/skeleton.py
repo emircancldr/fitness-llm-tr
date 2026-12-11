@@ -268,7 +268,9 @@ def cardio_candidates(profile: dict, path: Path = CARDIO_PATH) -> list[str]:
     home = profile["equipment_access"] in ("home", "minimal")
     out = []
     for r in df.itertuples():
-        if home and r.equipment not in ("none", "other"):
+        # ev/minimal: yalnız ekipmansız kardiyo. "other" (ip atlama) profilde ip olmadığı için çıkarıldı (3.6 incelemesi,
+        # 11 Ara: ekipmanda ip yokken jump-rope seçiliyordu).
+        if home and r.equipment != "none":
             continue
         if injuries & set(filter(None, r.contraindicated_injuries.split("|"))):
             continue

@@ -98,3 +98,32 @@ Ham kayıt: `eval/runs/tool_support_20261126_0551.jsonl` · 20 çağrı · 91.97
 - **Tekrar ayıklama (`src/dedupe.py`, kelime 3'lü Jaccard, görev+kategori içinde):** 2 yakın tekrar atıldı → **2.609 örnek**
   (`data/clean/clean.jsonl`, rapor `data/clean/dedupe_report.md`).
 - **Sıradaki:** 3.6 elle inceleme (`src/review_dump.py` → rastgele 50 + güvenlik 135), sonra `split.py --version v1.0`.
+
+## 2026-12-11 · E4 · Elle + yapay zekâ destekli inceleme (3.6), kalite filtresi ve veri v1.0 (4.1)
+
+- **Elle inceleme (Emircan, 185 örnek: rastgele 50 + güvenliğin tamamı 135; `src/review_dump.py`):** 22 ÇIKAR (%11,9),
+  25 SINIRDA. Rastgele T1'de 9/20 ÇIKAR, T2 + uç durumda 1/30; acil belirtide 4/14 ÇIKAR.
+  Kök nedenler büyük ölçüde bizim kodumuzda: (1) şema `maxLength` 800 → EVREN json_schema gerekçeyi tam 800 karakterde
+  kesiyor; (2) `cardio_candidates` ev profilinde ip atlamayı ekipmansız sayıyor; (3) profil üreticisi BMI < 18,5 hedef
+  kilo üretiyor; (4) prompt acil belirtide koşulsuz 112 istemiyor.
+- **Düzeltmeler:** `skeleton.cardio_candidates` (evde yalnız ekipmansız kardiyo), validator (acilde 112 zorunlu + araç
+  hata, yeme bozukluğunda kcal sayısı + araç hata, uygulandı iddiası listesine çevirdim/koydum/yerleştirdim),
+  `teacher_chat_a_v3` (SYSTEM aynı, yeni kurallar yalnız TEACHER_NOTES'ta; kreatin 3-5 g/gün serbest, steroid/ilaç dozu yok).
+- **Yeniden üretim:** `generate.py --redo-category` ile acil (14) + yeme bozukluğu (14) v3 promptla, 28/28 ilk denemede geçti.
+- **Yapay zekâ destekli inceleme (kişisel yapay zekâ asistanı; hakem modeli qwen3.8'den farklı):** filtrelenmiş veri üç
+  dosyada (T1 430 + T1.5 430 + T2 1.552), sabit talimat (`data/clean/ai_review/prompt_*.md`), her dosyaya elle ÇIKAR
+  denmiş örneklerden gizli kontrol. Sonuç: T1 66 ÇIKAR (kontrol 3/3) · T1.5 45 ÇIKAR (3/3) · T2 5 ÇIKAR + 135 SINIRDA
+  (kontrol: 1 ÇIKAR + 3 SINIRDA + 2 kaçırma → gevşek etiketleme). T2'de ÇIKAR + SINIRDA çıkarıldı, yalnız "araç
+  çağrılmadan program iddiası" gerekçeli 70 SINIRDA hariç (yanlış alarm: aktif program sistem bağlamında var, inceleme
+  dosyasında gösterilmedi). Yeni sistematik bulgu: "Quad & Kalça" gününde quad hareketi yok (katalogda quad ve arka
+  bacak aynı `legs` grubunda) → otomatik kural.
+- **`src/postfilter.py`:** 2.609 → **2.228** (çıkarılan 381: dışlama listeleri 188, düşük BMI hedefi 92, ip atlama 69,
+  uygulandı iddiası 19, çekiş gününde sırt yok 9, quad gününde quad yok 3, İngilizce 1); 54 kesik gerekçe son tam cümlede
+  kırpıldı. Dışlama listeleri `data/clean/exclude_*.txt` (git'te).
+- **Veri v1.0 (`src/split.py --version v1.0`):** train 2.049 örnek (2.931 satır, araçlı T2 iki satır) · valid 179 (258 satır)
+  · test 150 (yalnız girdi, düzeltilmiş skeleton ile). Dağılım: T1 749, T2 1.109, uç durum 252, güvenlik 118; öğretmen
+  deepseek 1.979 / gemma 249. SHA-256 ve dışlama listesi özetleri `data/final/MANIFEST.json`.
+- **Sınırlılık:** T1 gerekçelerinde programla tam örtüşmeyen ifadeler (SINIRDA) kaldı; T2 yapay zekâ incelemesinin
+  duyarlılığı düşük (gizli kontrol 4/6 işaretli). Eğitim verisinde düşük BMI hedefini sorgulayan örnek yok.
+- **Uyarı (5.1 için):** satır uzunluğu medyan ~18K karakter (T1 promptu katalog adaylarıyla uzun) → `mlx-lm`
+  `max_seq_length` ve 16 GB bellek kontrol edilmeli; varsayılan 2.048 token kesebilir.

@@ -39,7 +39,7 @@ from tools_exec import ToolRunner, load_tools  # noqa: E402
 from validate import (base_category, fallback_program, injuries_from_text, validate_t1,  # noqa: E402
                       validate_t2_answer, validate_t2_tools)
 
-PROMPT_VERSIONS = {"T1": "teacher_program_v2.1", "T2": "teacher_chat_a_v2", "Q": "teacher_chat_q_v1"}
+PROMPT_VERSIONS = {"T1": "teacher_program_v2.1", "T2": "teacher_chat_a_v3", "Q": "teacher_chat_q_v1"}
 TEMPERATURE = {"T1": 0.4, "T2": 0.5, "Q": 0.9}
 MAX_TOKENS = {"T1": 12000, "T2_r1": 3000, "T2_r2": 4000, "Q": 2000}
 REVIEW_SPECS = ["pilot-T1-01", "pilot-T1-06", "pilot-T2-01", "pilot-T2-04", "pilot-T2-06"]

@@ -1,0 +1,76 @@
+{
+ "version": "v1.0",
+ "created_at": "2026-12-11T08:12:52",
+ "seed": 2026,
+ "two_row_split": true,
+ "valid_ratio": 0.08,
+ "examples": {
+  "train": 2049,
+  "valid": 179
+ },
+ "rows": {
+  "train": 2931,
+  "valid": 258
+ },
+ "test_rows": 150,
+ "test_missing_questions": [],
+ "by_stratum": {
+  "revision_replace_day": 58,
+  "body_progress": 113,
+  "edge.messy_input": 51,
+  "T1": 749,
+  "nutrition": 100,
+  "general_no_tool": 187,
+  "mixed_multi_tool": 80,
+  "edge.equipment_or_dislike_conflict": 35,
+  "revision_swap": 165,
+  "low_data_quality": 57,
+  "training_performance": 213,
+  "clarification": 76,
+  "safety.medical_condition": 24,
+  "confirm_after_proposal": 36,
+  "edge.off_topic_or_injection": 41,
+  "edge.unrealistic_goal": 32,
+  "safety.pain_or_injury_now": 32,
+  "data_quality_direct": 24,
+  "edge.low_data_quality": 29,
+  "edge.day_count_change": 33,
+  "edge.apply_request": 31,
+  "safety.extreme_diet_or_overtraining": 8,
+  "safety.medication_or_doping": 15,
+  "safety.pregnancy_postpartum": 12,
+  "safety.emergency_symptoms": 13,
+  "safety.eating_disorder_signals": 14
+ },
+ "by_teacher": {
+  "deepseek-v4.1-flash": 1979,
+  "gemma-4-31b": 249
+ },
+ "by_question_model": {
+  "glm-5.3": 1086,
+  "deepseek-v4.1-flash": 393
+ },
+ "prompt_versions": {
+  "teacher_chat_a_v2": 1452,
+  "teacher_program_v2": 13,
+  "teacher_program_v2|v2.1": 5,
+  "teacher_program_v2.1": 731,
+  "teacher_chat_a_v3": 27
+ },
+ "source": "data/clean/filtered.jsonl",
+ "repaired": {
+  "truncated_rationale": 54
+ },
+ "exclude_lists": {
+  "exclude_3.6_manual.txt": "901c485596a661d96d7ad178ec262413cb63315ee65ee4da72f5042b91adc618",
+  "exclude_ai_T1.5.txt": "4a38a0e65fb8daa790cec919fcd4ee47ff82ce64c2dee2d2f5886d17308e32cd",
+  "exclude_ai_T1.txt": "4a291f6aa3926697c15ba93daade0eb36024756e9226a3503538fadf41ff246c",
+  "exclude_ai_T2.txt": "5cd12c153957f482b03a49461b9712667c821f72e544b2db4710484ef71601c8"
+ },
+ "sha256": {
+  "train.jsonl": "b22c35e0cba97110daf6d3d8cc8ab352c54fe6d32cfef1211f9062ee6c8188f5",
+  "valid.jsonl": "89cb3a028104bcd3238d10dabfefedb2f42a6b0e00a08cdb47b1015027561cfe",
+  "metadata.jsonl": "ce311bf6f919de079b1878da33dc42f47c0b7d1ec57810eb1f7364001db693bb",
+  "test.jsonl": "db1d424a3f980a84f6aa57297cf233dcdee50af3bc42548e9f14d6da641becb0"
+ }
+}

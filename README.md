@@ -3,7 +3,7 @@
 Türkçe antrenman koçluğu için **yerel çalışan küçük dil modeli** ve **ses sentezi hattı**: veri üretimi, eğitim,
 değerlendirme ve maliyet analizi. 16 GB birleşik belleğe sahip tek bir bilgisayarda; kullanıcı verisi dışarı çıkmadan.
 
-> Bitirme projesi · Durum: **veri üretimi tamamlandı, elle inceleme aşamasında** (7 Aralık 2026)
+> Bitirme projesi · Durum: **veri v1.0 donduruldu, baseline ve eğitim aşamasında** (11 Aralık 2026)
 
 ## Ne yapıyor?
 
@@ -24,17 +24,18 @@ değerlendirme ve maliyet analizi. 16 GB birleşik belleğe sahip tek bir bilgis
 sampler (pairwise kapsama) + context_gen (sentetik geçmiş) + skeleton (iskelet/adaylar) + tools_exec (araç sonuçları)
    ─► generate.py (EVREN öğretmenleri, uyarlamalı eşzamanlılık, kaldığı yerden devam)
    ─► validate.py (şema + kural kitabı + güvenlik/jargon/kontrendikasyon) ─► data/raw/samples.jsonl
-   ─► dedupe.py (yakın tekrar) ─► data/clean/ ─► elle inceleme ─► split.py ─► data/final/ (train/valid/test + MANIFEST)
+   ─► dedupe.py (yakın tekrar) ─► elle + yapay zekâ destekli inceleme ─► postfilter.py (kalite kuralları + dışlama listeleri)
+   ─► split.py ─► data/final/ (train/valid/test + MANIFEST)
 ```
 
-**Üretim sonucu (v1.0 öncesi, ayrıntı `docs/experiments.md` E3):**
+**Veri v1.0 (ayrıntı `docs/experiments.md` E3-E4):**
 
-| | Plan | Validator'dan geçen | Tekrar ayıklama sonrası |
-|---|---|---|---|
-| T1 program | 1.120 | 978 | 978 |
-| T2 sohbet (uç durum + güvenlik dahil) | 1.680 | 1.633 | 1.631 |
-| **Toplam** | 2.800 | 2.611 | **2.609** |
-| Test (ayrı profiller, yalnız girdi) | 150 | | |
+| | Plan | Validator'dan geçen | Tekrar ayıklama | Kalite filtresi + inceleme (v1.0) |
+|---|---|---|---|---|
+| T1 program | 1.120 | 978 | 978 | 749 |
+| T2 sohbet | 1.680 | 1.633 | 1.631 | 1.479 (uç durum 252, güvenlik 118 dahil) |
+| **Toplam** | 2.800 | 2.611 | 2.609 | **2.228** (train 2.049 · valid 179) |
+| Test (ayrı profiller, yalnız girdi) | 150 | | | 150 |
 
 Öğretmenler: T1 `deepseek-v4.1-flash` + `gemma-4-31b`; T2 / uç durum / güvenlik `deepseek-v4.1-flash`; kullanıcı mesajları
 `glm-5.3` (yedek `deepseek-v4.1-flash`). Hakem (değerlendirme): `qwen3.8-flash-next`. Lisans incelemesi her model için yapıldı.
@@ -61,7 +62,8 @@ cp .env.example .env                      # anahtarları .env içine yaz (asla c
 uv run python src/generate.py --deadline 2026-12-07T23:00:00   # üretim (kaldığı yerden devam eder)
 uv run python src/generate.py --mock --limit 20                 # API'siz deneme
 uv run python src/dedupe.py                                      # → data/clean/
-uv run python src/review_dump.py                                 # elle inceleme dosyası
+uv run python src/review_dump.py [--ai --parts-t1 2]             # elle / yapay zekâ inceleme dosyaları
+uv run python src/postfilter.py                                  # kalite kuralları + dışlama listeleri → filtered.jsonl
 uv run python src/split.py --version v1.0                        # → data/final/ + MANIFEST.json
 ```
 
@@ -70,7 +72,7 @@ uv run python src/split.py --version v1.0                        # → data/fina
 - [x] Spesifikasyon: şemalar, araçlar, kural kitabı, katalog, kategori matrisi
 - [x] Öğretmen pilotu ve seçimi, prompt v2
 - [x] Tam üretim + tekrar ayıklama (2.609 örnek), TTS-40 sentetik segmentleri, telaffuz sözlüğü taslağı (388)
-- [ ] Elle inceleme → veri v1.0 (train/valid/test)
+- [x] Elle + yapay zekâ destekli inceleme, kalite filtresi → veri v1.0 (2.228 örnek + 150 test)
 - [ ] Baseline'lar: bulut referansı + eğitilmemiş E4B (150 test)
 - [ ] QLoRA eğitimi (3 yapılandırma) → fuse → LM Studio
 - [ ] TTS hattı: normalizasyon + sözlük + OpenAI uyumlu servis

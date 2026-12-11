@@ -39,10 +39,10 @@ train/adapters/*
 data/clean/*
 !data/clean/.gitkeep
 !data/clean/dedupe_report.md
+!data/clean/postfilter_report.md
+!data/clean/exclude_*.txt
 data/final/*
 !data/final/.gitkeep
 !data/final/MANIFEST.json
 data/test/*
 !data/test/.gitkeep
-# GEÇİCİ (7 Ara): deneme MANIFEST.json commit edilmesin; split v1.0 sonrası bu iki satır silinecek
-data/final/MANIFEST.json
