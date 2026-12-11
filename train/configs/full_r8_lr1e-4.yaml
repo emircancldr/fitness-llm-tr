@@ -1,0 +1,26 @@
+# 5.2 sonu: tam eğitim. Taramanın kazananı r8_lr1e-4 (val 0,447 @300; r16 0,453, r8_lr2e-4 0,514).
+# 1 tam epoch = 2.007 örnek / batch 1 = 2.007 iterasyon (~7-7,5 saat). Cosine tüm uzunluğa yayıldı.
+# Çalıştırma: uv run python train/lora_run.py -c train/configs/full_r8_lr1e-4.yaml --model <LM Studio model klasörü>
+model: lmstudio-community/gemma-4-E4B-it-MLX-4bit
+train: true
+data: data/final
+fine_tune_type: lora
+mask_prompt: true          # bilgi amaçlı; lora_run.py zaten yalnız asistan parçalarını eğitir
+batch_size: 1
+iters: 2007
+num_layers: 16
+learning_rate: 1.0e-4
+lr_schedule:
+  name: cosine_decay
+  warmup: 50
+  warmup_init: 1.0e-7
+  arguments: [1.0e-4, 2007, 1.0e-5]
+max_seq_length: 8192
+grad_checkpoint: true
+steps_per_report: 10
+steps_per_eval: 250        # taramayla aynı 25 valid örneği → val değerleri karşılaştırılabilir
+val_batches: 25
+save_every: 250            # her 250 adımda checkpoint → en düşük val'li seçilebilir
+adapter_path: train/adapters/full_r8_lr1e-4
+lora_parameters: {rank: 8, scale: 20.0, dropout: 0.0}
+seed: 0

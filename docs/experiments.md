@@ -127,3 +127,80 @@ Ham kayıt: `eval/runs/tool_support_20261126_0551.jsonl` · 20 çağrı · 91.97
   duyarlılığı düşük (gizli kontrol 4/6 işaretli). Eğitim verisinde düşük BMI hedefini sorgulayan örnek yok.
 - **Uyarı (5.1 için):** satır uzunluğu medyan ~18K karakter (T1 promptu katalog adaylarıyla uzun) → `mlx-lm`
   `max_seq_length` ve 16 GB bellek kontrol edilmeli; varsayılan 2.048 token kesebilir.
+
+## 2026-12-11 · E5 · Eğitim formatı doğrulama ve mini deneme (5.1)
+
+**Ortam:** Mac mini M6 16 GB (Metal önerilen çalışma belleği 12,7 GB) · `mlx-lm` 0.32.2 / `mlx` 0.32.5 · taban
+`lmstudio-community/gemma-4-E4B-it-MLX-4bit` (karışık 4/8-bit; görüntü/ses kuleleri yüklemede atılıyor, ağırlık belleği
+5,85 GB) · LoRA 16 katman, rank 8 → 6,9M eğitilebilir parametre (%0,093).
+
+- **Format ✅:** Gemma 4 şablonu `tools` + araç çağrısı + `tool` rolünü işliyor. `mask_prompt` mantığı (son mesajsız
+  render = tam render'ın öneki) 2.931/2.931 satırda tutuyor. Araç çağrısı satırının hedefi `<|tool_call>…<tool_call|>
+  <|tool_response>` ile bitiyor; `<|tool_response>` EOS listesinde (id 50) → model çıkarımda tam burada durmayı öğrenir.
+- **Uzunluk:** satırların hepsi `mlx-lm` varsayılanı 2.048 token'dan uzun. Medyan 5.016 · p90 6.567 · p99 8.390 ·
+  maks 9.655 token (T1 medyan 5.767; T2 araçlı son cevap 5.464). Toplam 15,38M token, bunun yalnız 1,18M'i (%7,6)
+  eğitilen hedef (hedef medyanı 220 token). Prompt dökümü: T2 sistem promptu ~4.230 token (aktif program + revizyon
+  kataloğu bloğu 2.170) + araç tanımları 790; T1 sistem 1.570 + kullanıcı 3.525 (aday havuzları 2.000, önceki program 960).
+
+**Karşılaşılan sorunlar ve çözümler** (`train/lora_run.py`, `mlx_lm.lora`'yı aynen çalıştırıp yalnız veri yükleme,
+batch üretimi ve kaybı değiştirir):
+
+1. **Bellek taşması (OOM):** ilk 10 örneklik deneme ilk eğitim adımında `kIOGPUCommandBufferCallbackErrorOutOfMemory`
+   ile çöktü. Neden: `default_loss` tüm dizi için logit üretiyor; sözlük 262.144 → 9,7K token'da yalnız logitler
+   ~5 GB (bf16). Çözüm: hidden state tüm dizi için, `lm_head` (+ logit softcap) yalnız hedef pozisyonlarda.
+   Kayıp varsayılanla aynı (aşağıda), logit belleği ~40 kat küçük.
+2. **`mlx-lm` pad hatası:** `default_loss` maskesi (`steps <= length`) dizinin bittiği yerden sonraki 1 pad token'ını da
+   hedefe katıyor; bu token'ın kaybı 28-34 nat. 11 token'lık araç çağrısı hedefinde ortalama kaybı 2-3 kat şişiriyor ve
+   modele "sondan sonra pad üret" gradyanı veriyor. Doğrulama: varsayılan kayıp `length-1` ile çalıştırılınca bizim
+   kayıpla fark ≤ 6e-8 (3 satır).
+3. **`mx.compile` ve dinamik kesme:** eğitim adımı derlendiği için offset'e göre veri bağımlı kesme yapılamıyor. Çözüm:
+   hedef pozisyonları batch'e indeks dizisi olarak eklendi; boyutu kovalara (64…3.072) ve dizi uzunluğu 256'nın katlarına
+   yuvarlandı → az sayıda yeniden derleme.
+4. **Bellek uzunlukla karesel büyüyor** (tek adım, ileri + geri, grad checkpoint açık):
+
+   | Dizi | 2.048 | 4.096 | 6.144 | 8.192 | 9.728 |
+   |---|---|---|---|---|---|
+   | Tepe bellek (16 katman) | 7,5 GB | 8,7 GB | 10,3 GB | 12,6 GB | 14,2 GB ❌ |
+   | Hız (16 katman) | 385 tok/s | 395 | 349 | 302 | 276 |
+   | Tepe bellek (4 katman) | 7,4 GB | 8,4 GB | 9,9 GB | 12,0 GB | 13,6 GB |
+
+   LoRA katman sayısını azaltmak belleği kurtarmıyor (global dikkat katmanları baskın), yalnız hızı ~1,8 kat artırıyor.
+   Karar: `max_seq_length` 8.192; daha uzun **44 satır eğitimden çıkarıldı** (kesilmedi: prompt kesilirse örnek
+   anlamsızlaşır). Train 42 (T1 36, tamamı uzun "önceki program" içeren devam programı; T2 6), valid 2 (T1).
+5. **Süre:** 15,4M token / ~330 tok/s ≈ epoch başına 13 saat. Çözüm: araçlı T2 örnekleri v1.0'da iki satırdı (araç
+   çağrısı + tam konuşma) ve ikisi aynı ~5K token'lık promptu taşıyordu. `lora_run.py` ilk satırı atlıyor, tam satırda
+   **iki parça birden** eğitiyor: araç çağrısı + son JSON (araç sonucu eğitilmez). Kayıp eşdeğerliği: iki ayrı satırın
+   toplamı 548,33 / birleşik 548,46 nat, aynı 231 token (fark bf16 yuvarlaması). Veri dosyaları ve MANIFEST değişmedi.
+   Sonuç: train 2.931 satır → **2.007 örnek**, 15,38M → **10,91M token (−%29)**, hedef 1,10M token; valid 177 örnek
+   (0,97M token). Tahmini epoch ~8-9 saat.
+- **Mini deneme 2 (bellek stres testi):** 8.192 sınırına en yakın 4 satır (8.067-8.183 token) + 2 normal satır,
+  6 iterasyon: OOM yok, **tepe bellek 12,81 GB**, 8K'lık satırda ~20 sn/iterasyon. Kayıp/hız/bellek kaydı
+  `train/adapters/<ad>/log.jsonl` (`JsonlLog` callback).
+- **Değerlendirilip ertelenen:** promptları sıkıştırmak (katalogdan isimleri atmak vb., ek %25-35) → test girdileri ve
+  baseline'ların yeniden üretilmesini gerektirir. Gemma 4 E2B → kalite kaybı, son çare.
+- **Sıradaki (5.2):** `bash train/run_sweep.sh`: r8/lr1e-4, r16/lr1e-4, r8/lr2e-4 × 300 iterasyon (cosine, 20 adım
+  ısınma, aynı veri sırası), val loss her 100 adımda aynı 25 valid örneğinde. En iyi yapılandırmayla 1 tam epoch.
+- **Sınırlılık:** uzun devam programı (T1) eğitimde 36 örnek eksik; test setinde bu uzunlukta girdiler var (çıkarımda
+  bellek sorunu yok, yalnız eğitimde).
+
+## E6 · Hiperparametre taraması (5.2, 11-12 Ara)
+
+- Ortak: Gemma 4 E4B 4-bit, LoRA 16 katman, batch 1, 300 iterasyon, cosine (20 adım ısınma → 1e-5), max_seq 8.192,
+  seed 0 (aynı veri sırası), val = aynı 25 valid örneği. Script: `train/run_sweep.sh`, özet `train/summarize_logs.py`.
+
+  | Yapılandırma | val @0 | @100 | @200 | @300 | Son train loss | Süre | Tepe bellek |
+  |---|---|---|---|---|---|---|---|
+  | **r8 / lr 1e-4** | 0,943 | **0,537** | **0,473** | **0,447** | 0,746 | ~1,0 sa | 12,8 GB |
+  | r16 / lr 1e-4 | 0,943 | 0,581 | 0,490 | 0,453 | 0,772 | ~1,0 sa | 13,0 GB |
+  | r8 / lr 2e-4 | 0,943 | 0,731 | 0,569 | 0,514 | 0,886 | ~1,0 sa | 12,8 GB |
+
+- **Yorum:** rank 16 fayda getirmedi (r8'den 0,006 kötü, parametre 2 kat). lr 2e-4 her noktada belirgin kötü
+  (300 adımlık kısa cosine'da yüksek lr dengesiz; ilk adımlarda train loss sıçramaları). Val 200→300 hâlâ düşüyor →
+  daha uzun eğitim faydalı. **Seçim: r8 / lr 1e-4.**
+- **Sorunlar:** ilk taramada r16 ~60. iterasyonda GPU bellek taşması (Safari + LM Studio açıktı, tepe 12,6-13,0 GB,
+  varsayılan Metal sınırı 12,7 GB). Çözüm: diğer uygulamalar kapatıldı, `sudo sysctl iogpu.wired_limit_mb=14336`
+  (yeniden başlatınca sıfırlanır), `run_sweep.sh` çöken yapılandırmada durmadan sıradakine geçecek ve biteni
+  atlayacak şekilde düzeltildi. Tarama sırasında harici SSD yeniden bağlandı (terminalde `getcwd` hatası);
+  dosyalar sağlam, tam yol ile `cd` yeterli oldu.
+- **Sıradaki:** `train/configs/full_r8_lr1e-4.yaml`: 1 tam epoch (2.007 iterasyon, cosine tüm uzunluğa, 50 adım
+  ısınma), her 250 adımda val + checkpoint. En düşük val'li checkpoint 5.3'te fuse edilir.

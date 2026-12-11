@@ -1,0 +1,25 @@
+# 5.2 tarama: r8_lr2e-4 (rank 8, lr 2.0e-4). 300 iterasyon (~1-1,5 saat), aynı veri sırası (seed 0) → val loss karşılaştırılabilir.
+# Çalıştırma: uv run python train/lora_run.py -c train/configs/r8_lr2e-4.yaml --model <LM Studio model klasörü>
+model: lmstudio-community/gemma-4-E4B-it-MLX-4bit
+train: true
+data: data/final
+fine_tune_type: lora
+mask_prompt: true          # bilgi amaçlı; lora_run.py zaten yalnız asistan parçalarını eğitir
+batch_size: 1
+iters: 300
+num_layers: 16
+learning_rate: 2.0e-4
+lr_schedule:
+  name: cosine_decay
+  warmup: 20
+  warmup_init: 1.0e-7
+  arguments: [2.0e-4, 300, 1.0e-5]
+max_seq_length: 8192       # üstündeki 44 satır çıkarılır (5.1, bellek sınırı)
+grad_checkpoint: true
+steps_per_report: 10
+steps_per_eval: 100
+val_batches: 25            # her değerlendirmede aynı 25 valid örneği (~2,5 dk)
+save_every: 100
+adapter_path: train/adapters/r8_lr2e-4
+lora_parameters: {rank: 8, scale: 20.0, dropout: 0.0}
+seed: 0
