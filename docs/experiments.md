@@ -231,3 +231,37 @@ batch üretimi ve kaybı değiştirir):
 - **Süre:** toplam eğitim ~8 sa 40 dk (02:15-07:59 + 14:54-18:13), kesintilerle ~16 saat.
 - **Sınırlılık:** tek epoch; 2. epoch küçük ek kazanç sağlayabilir (eğri hâlâ hafif iniyor), zaman nedeniyle yapılmadı.
 - **Sıradaki (5.3):** `mlx_lm.fuse` ile adapter + taban model birleştirme → LM Studio'ya yükleme → hızlı göz kontrolü.
+
+## E8 · Birleştirme (fuse) ve LM Studio duman testi (5.3, 12 Ara)
+
+- **Neden kendi script'imiz (`train/fuse_model.py`):** (1) LM Studio `vision_config` gören modeli mlx-vlm yolundan
+  çalıştırır; Gemma 4 araç çağrısı koruması (reasoning guard) yalnız bu yolda var. `mlx_lm.fuse` görüntü/ses
+  kulelerini atar → eğitilmiş model ham modelden farklı motor yolundan çalışırdı. Script taban klasörü aynen
+  kopyalar, yalnız 112 LoRA'lı katmanın (16 katman × 7) tensörlerini değiştirir (336 tensör; 2.896 ağırlık korunur).
+  (2) Birleştirme W + B·A'yı yeniden kuantize eder; ölçüldü (aynı 25 valid örneği):
+
+  | Sürüm | val loss | Fark |
+  |---|---|---|
+  | Adapter ayrı (referans) | 0,3643 | — |
+  | Birleşik, taban bitleri (4/8 karışık) | 0,3830 | +0,019 (eğitim kazancının ~%3'ü kayıp) |
+  | **Birleşik, LoRA'lı katmanlar 8-bit** | **0,3640** | −0,0003 |
+
+  Seçim: 8-bit. Boyut 6,83 → 6,94 GB (+110 MB). Çıktı: `~/.lmstudio/models/fitness-llm-tr/gemma-4-E4B-fitness-tr-MLX`
+  (LM Studio anahtarı `gemma-4-e4b-fitness-tr-mlx`), ayrıntı `fuse_info.json`.
+- **Duman testi** (`train/smoke_test.py`, valid setinden 3 T2 araçlı + 1 T1, sıcaklık 0, LM Studio 16K bağlam;
+  tam değerlendirme değil, n çok küçük):
+
+  | | Eğitilmiş | Ham E4B |
+  |---|---|---|
+  | T2 araç seçimi (1. tur) | 2/3 doğru, argümanlar birebir | 0/3 (araç çağrısı yok, boş içerik) |
+  | T2 son cevap geçerli JSON | 3/3 | 0/3 (düz metin) |
+  | T2 intent | 2/3 | — |
+  | T1 program JSON | ✅ gün 3/3 (38,8 sn, 1.070 token) | ❌ ```json bloğu, 3.000 token'da kesildi (103,9 sn) |
+  | T2 süre (1. + 2. tur) | 2,3-6,8 + 6,8-12,3 sn | 11-12 + 19-38 sn |
+
+  Ham model daha uzun, sohbet tarzı cevaplar üretiyor → 2-5 kat yavaş. **Gözlenen hatalar (eğitilmiş):** T2 #3'te
+  araç çağırmadan cevaba geçti ve programda olmayan hareketi "var" dedi (2. turda "yok" diyip yine
+  `revision_suggestion` verdi; beklenen `clarification_needed`); T2 #1'de "son 7 günde 10 gün kayıt" tutarsızlığı.
+  Tam ölçüm 150 test girdisinde (4.3 / 5.4, 8.1).
+- **Not (4.3 için):** ham modelin 1. turda boş içerik + araçsız dönmesi biçim sorunu olabilir (ör. düşünme kanalı);
+  baseline toplanırken ham çıktı kaydedilip kontrol edilecek, ham model haksız yere cezalandırılmasın.
