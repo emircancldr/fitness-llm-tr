@@ -33,6 +33,8 @@ from mlx_lm.tuner import trainer
 from mlx_lm.tuner.callbacks import TrainingCallback
 
 L_PAD = 256  # dizi uzunluğu bu katlara yuvarlanır → mx.compile daha az yeniden derler
+RESUME_STEP = 0  # config'teki resume_step (kesilen eğitime devam, bkz. _run)
+RESUME_WARMUP = 20  # Adam durumu kaydedilmediği için devamda kısa yeniden ısınma
 K_BUCKETS = (64, 128, 256, 512, 1024, 1536, 2048, 2560, 3072)
 
 
@@ -127,8 +129,12 @@ def iterate_batches(dataset, batch_size, max_seq_length, loop=False, seed=None, 
     order = sorted(range(n), key=lambda i: lens[i])
     batches = [order[i : i + batch_size] for i in range(0, n - batch_size + 1, batch_size)]
     rng = np.random.default_rng(0 if seed is None else seed)  # doğrulama hep aynı batch'leri görür
+    skip = RESUME_STEP if loop else 0  # devam ederken ilk epoch'ta zaten görülen batch'ler atlanır
     while True:
         for bi in rng.permutation(len(batches)):
+            if skip:
+                skip -= 1
+                continue
             items = [dataset[j] for j in batches[bi]]
             longest = max(len(t) for t, _ in items)
             W = 1 + L_PAD * int(np.ceil((longest - 1) / L_PAD))
@@ -187,10 +193,37 @@ class JsonlLog(TrainingCallback):
             fh.write(json.dumps(d, ensure_ascii=False) + "\n")
 
     def on_train_loss_report(self, info):
-        self._w({"event": "train", **info})
+        self._w({"event": "train", **info, "iteration": info["iteration"] + RESUME_STEP})
 
     def on_val_loss_report(self, info):
-        self._w({"event": "val", "peak_memory": mx.get_peak_memory() / 1e9, **info})
+        self._w({"event": "val", "peak_memory": mx.get_peak_memory() / 1e9, **info,
+                 "iteration": info["iteration"] + RESUME_STEP})
+
+
+# Kesilen eğitime devam: config'te resume_step + resume_adapter_file. mlx-lm yalnız ağırlıkları yükler;
+# burada lr programı kaldığı adımdan sürer, veri sırası kaldığı yerden devam eder, log'a mutlak adım yazılır.
+# Adam momentleri kaybolur → ilk RESUME_WARMUP adımda lr kısa bir ısınmayla geri gelir.
+_orig_run, _orig_build_schedule = lora.run, lora.build_schedule
+
+
+def _run(args):
+    global RESUME_STEP
+    RESUME_STEP = int(getattr(args, "resume_step", 0) or 0)
+    if RESUME_STEP:
+        print(f"Devam: {RESUME_STEP}. adımdan · ağırlıklar {args.resume_adapter_file} · "
+              f"terminaldeki adımlar göreli (+{RESUME_STEP}), log.jsonl mutlak", flush=True)
+    return _orig_run(args)
+
+
+def _build_schedule(cfg):
+    s = _orig_build_schedule(cfg)
+    if not RESUME_STEP:
+        return s
+    return lambda step: s(step + RESUME_STEP) * mx.minimum(1.0, (step + 1) / RESUME_WARMUP)
+
+
+lora.run = _run
+lora.build_schedule = _build_schedule
 
 
 lora.get_reporting_callbacks = lambda report_to=None, project_name=None, log_dir=None, config=None: JsonlLog(

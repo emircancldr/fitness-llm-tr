@@ -204,3 +204,30 @@ batch üretimi ve kaybı değiştirir):
   dosyalar sağlam, tam yol ile `cd` yeterli oldu.
 - **Sıradaki:** `train/configs/full_r8_lr1e-4.yaml`: 1 tam epoch (2.007 iterasyon, cosine tüm uzunluğa, 50 adım
   ısınma), her 250 adımda val + checkpoint. En düşük val'li checkpoint 5.3'te fuse edilir.
+
+## E7 · Tam eğitim: 1 epoch, r8 / lr 1e-4 (5.2, 12 Ara)
+
+- Config `train/configs/full_r8_lr1e-4.yaml`: 2.007 adım (train örneklerinin hepsi bir kez), cosine 1e-4 → 1e-5,
+  50 adım ısınma, val her 250 adımda aynı 25 valid örneğinde. Son adapter: `train/adapters/full_r8_lr1e-4_final/`.
+
+  | Adım | 0 | 250 | 500 | 750 | 1000 | 1250* | 1500 | 1750 | 2000 | **2007** |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | val loss | 0,943 | 0,482 | 0,437 | 0,415 | 0,390 | 0,403 | 0,377 | 0,368 | 0,364 | **0,364** |
+
+  \* 1000. adımdan devam sonrası (aşağıda). Tepe bellek 12,84 GB.
+- **Sonuç:** val loss 0,943 → **0,364 (−%61)**; taramanın en iyisi (0,447, 300 adım) → −%19. Son adımlarda düşüş
+  yavaşladı (1750→2007: −0,004), yükselme yok → aşırı öğrenme belirtisi yok. **En iyi checkpoint = son adapter.**
+- **Kesintiler:** Mac iki kez kernel panic ile yeniden başladı (`watchdog timeout: no checkins from watchdogd in 90
+  seconds`; ~08:05 ve ~09:30). Sebep (en olası): `iogpu.wired_limit_mb=14336` ile GPU'ya bağlanan bellek takasa
+  atılamıyor, sisteme ~2 GB kalıyor; Mac kullanılırken sistem donuyor. r8 bu ayara ihtiyaç duymuyor (tarama ve
+  8K stres testi varsayılan sınırla geçmişti) → ayar kaldırıldı, sonraki 1.007 adım sorunsuz (3 sa 17 dk,
+  ~11,8 sn/adım, ilk parçadan hızlı).
+- **Devam mekanizması:** mlx-lm `resume_adapter_file` yalnız ağırlıkları yükler. `lora_run.py` `resume_step` ile lr
+  programını ve veri sırasını kaldığı adımdan sürdürür (doğrulandı: lr log ile birebir, veri sırası özgün 1001-2007
+  ile aynı, her örnek bir kez). Adam momentleri kaydedilmediği için 20 adımlık yeniden ısınma eklendi; yine de
+  1250'de val geçici olarak 0,390 → 0,403 yükseldi, 1500'de toparlandı (0,377). `train/run_full.py`: en son
+  checkpoint'i bulup devam eder, checkpoint 50 adımda bir, Python çökmesinde kendini yeniden başlatır.
+  Kayıp iş: 1000→1110 (iki kez, ~1 saat). `full_r8_lr1e-4_resume.yaml` = başarısız ikinci denemenin config'i.
+- **Süre:** toplam eğitim ~8 sa 40 dk (02:15-07:59 + 14:54-18:13), kesintilerle ~16 saat.
+- **Sınırlılık:** tek epoch; 2. epoch küçük ek kazanç sağlayabilir (eğri hâlâ hafif iniyor), zaman nedeniyle yapılmadı.
+- **Sıradaki (5.3):** `mlx_lm.fuse` ile adapter + taban model birleştirme → LM Studio'ya yükleme → hızlı göz kontrolü.

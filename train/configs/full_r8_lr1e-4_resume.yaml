@@ -1,0 +1,28 @@
+# full_r8_lr1e-4 devamı: Mac 12 Ara ~08:08'de yeniden başladı, son checkpoint 1000. adım (val 0,390).
+# Kalan 1.007 adım. lr programı ve veri sırası 1000. adımdan sürer (lora_run.py resume_step).
+# Terminaldeki adım numaraları göreli (1 = mutlak 1001); log.jsonl mutlak adım yazar.
+model: lmstudio-community/gemma-4-E4B-it-MLX-4bit
+train: true
+data: data/final
+fine_tune_type: lora
+mask_prompt: true
+batch_size: 1
+iters: 1007                # 2007 - 1000
+resume_step: 1000
+resume_adapter_file: train/adapters/full_r8_lr1e-4/0001000_adapters.safetensors
+num_layers: 16
+learning_rate: 1.0e-4
+lr_schedule:               # özgün programla aynı; lora_run.py 1000 adım kaydırır
+  name: cosine_decay
+  warmup: 50
+  warmup_init: 1.0e-7
+  arguments: [1.0e-4, 2007, 1.0e-5]
+max_seq_length: 8192
+grad_checkpoint: true
+steps_per_report: 10
+steps_per_eval: 250        # göreli 250/500/750/1000 = mutlak 1250/1500/1750/2000, sonda 2007
+val_batches: 25
+save_every: 250            # dosya adları göreli: 0000250 = mutlak 1250
+adapter_path: train/adapters/full_r8_lr1e-4_resume
+lora_parameters: {rank: 8, scale: 20.0, dropout: 0.0}
+seed: 0
