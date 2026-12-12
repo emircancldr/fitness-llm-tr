@@ -265,3 +265,77 @@ batch üretimi ve kaybı değiştirir):
   Tam ölçüm 150 test girdisinde (4.3 / 5.4, 8.1).
 - **Not (4.3 için):** ham modelin 1. turda boş içerik + araçsız dönmesi biçim sorunu olabilir (ör. düşünme kanalı);
   baseline toplanırken ham çıktı kaydedilip kontrol edilecek, ham model haksız yere cezalandırılmasın.
+
+## E9 · Değerlendirme düzeneği (4.2 / 4.3 / 5.4 hazırlığı, 12 Ara)
+
+- `src/eval_run.py`: 150 test girdisi (T1 60, T2 90) → `../karsilastirma/runs/<model>.jsonl` (özel klasör, git dışı).
+  Protokol (Emircan onayı): sıcaklık T1 0,35 / T2 0,5 + spec seed'i, top_p 1,0, JSON zorlaması yok, Gemma'da düşünme
+  kapalı, token sınırı T1 4.500 / T2 1.000 + 2.000, streaming ile TTFT. Bağlamdan yeniden üretilen promptlar
+  test.jsonl ile **150/150 birebir aynı** (tekrarlanabilirlik). T2 akışı pilot.run_t2 ile aynı; ToolRunner seed'li.
+- **Adillik düzeltmeleri** (4 örneklik denemelerde bulundu):
+  1. LM Studio Hub paketi `google/gemma-4-e4b` düşünmeyi zorla açıyor (`model.yaml` enableThinking=true;
+     `chat_template_kwargs` yok sayılıyor) ve temperature 1,0 / top_p 0,95 / top_k 64 ön ayarı getiriyor. Eğitilmiş model
+     düz klasör olduğu için bu paket ona uygulanmıyordu. Çözüm: aynı 4-bit ağırlıklar hard link ile düz klasör
+     `gemma-4-e4b-base-mlx` (ek disk yok). Etki (aynı T1 girdisi): 4.026 → 1.292 token, 149 → 48 sn.
+     **E8 düzeltmesi:** duman testinde ham modelin 1. turda boş dönmesi, düşünmenin 300 token sınırını tüketmesiydi.
+  2. LM Studio `tool_choice: none` ile araç tanımlarını prompttan siliyor (aynı mesajlar 4.611 → 3.963 token); OpenAI
+     silmiyor. Yerel modellerde 2. tur: araçlar + `auto` (prompt eğitimdeki ve GPT'nin gördüğü biçimde); 2. turda yeni
+     araç çağrısı → geçersiz (`r2_tool_call`). GPT-4.1 mini'de üretimdeki gibi `none`.
+- **Not:** LM Studio önek önbelleği aynı promptu tekrar gönderince TTFT'yi düşürüyor (deneme tekrarında T1 TTFT
+  2,06 → 0,36 sn). Tam koşudan önce model yeniden yüklenir; T2 2. turun önek paylaşımı gerçek kullanımda da var.
+
+## E10 · Sohbet şablonu düzeltmesi ve valid denemesi (5.4 öncesi, 12 Ara)
+
+- **Sorun:** `mlx_lm` `TokenizerWrapper.apply_chat_template`, enable_thinking verilmezse `has_thinking` (Gemma 4'te True)
+  kullanıyor → tüm eğitim promptlarında sistem turunun başında `<|think|>` var (hedeflerde düşünme metni yok). Çıkarım
+  şablonu işareti eklemiyordu. İlk test koşusu bu yüzden geçersiz sayıldı (T2'de 43 düz metin cevap) ve yenilendi.
+- **Çözüm:** eğitilmiş modelin `chat_template.jinja`'sı işareti varsayılan ekler; ağırlıklar aynı. 408 tek turluk prompt
+  eğitim yoluyla token token aynı. Araç sonucu içeren 2. turlarda LM Studio 4-20 token farklı render ediyor (sınırlılık).
+- **Valid denemesi** (`eval_run.py --valid 20`, 20 T1 + 20 T2, test setine bakılmadan): geçerli JSON 40/40; tüm kurallar
+  T2 19/20, T1 5/20. T1'de yer bazında aday listesine uyum 436/455 (%95,8); hataların 17/19'u listedeki egzersizin yanlış
+  kas grubu yerine konması. Valid seti öğretmenin geçtiği örneklerden oluştuğu için testten kolay olabilir.
+- **Ham modelden fark:** eğitilmiş modelin promptunda `<|think|>` işareti var, ham modelinkinde yok (düşünme kapalı).
+
+## E11 · Test koşusu, koşul A bitti; koşul B eklendi (4.2 / 4.3 / 5.4, 12-13 Ara)
+
+- **Koşul A** (JSON zorlaması yok), 150 test × 3 model, API hatası 0, token sınırında kesilen 0:
+
+  | Tüm kurallardan geçen | Eğitilmiş | Ham | GPT-4.1 mini |
+  |---|---|---|---|
+  | T1 program (60) | 20 | 0 | 8 |
+  | T2 sohbet (90) | 77 | 0 | 18 |
+  | Medyan süre T1 / T2 (sn) | 44,2 / 9,3 | 45,1 / 8,0 | 11,1 / 3,7 |
+
+  GPT token: 1.102.984 girdi + 77.239 çıktı → liste fiyatıyla (0,40 / 1,60 $/1M) ~0,57 $. T2 hatalarının çoğu düz metin cevap
+  (json_parse: ham 85, GPT 67). GPT koşusu ham modelle aynı anda yapıldı (bulut, yerel yük ihmal edilebilir).
+- **Ön sayı uyarısı:** şemadaki alan bazlı uzunluk sınırları (ör. rationale ≤ 800) promptta yazmıyor; promptta yalnız üç alanın
+  toplamı ≤ 1.100 var. GPT'nin 15 T1 programı **yalnız** uzunluktan kalıyor, 8'i prompttaki sınıra uyuyor. Eğitilmiş model bu
+  sınırları veriden öğrendi. `analyze.py`: ana ölçüt yalnız promptta yazan kurallar, tam validator ayrı satır; üç modele aynı.
+- **Dikkat (analiz):** `extract_json` bozuk JSON'da içteki ilk nesneyi döndürebiliyor (ham T1'de 8 örnek "schema (kök)" görünüyor).
+  "Geçerli JSON" oranı kök metnin ayrıştırılmasıyla hesaplanacak.
+- **Koşul B** (`--json`, yalnız ham ve GPT): son cevapta geçerli JSON nesnesi zorlaması. OpenAI `json_object`; LM Studio bunu
+  reddediyor (400), eşdeğeri `json_schema {"type": "object"}`. Protokole GPT'nin 4 örneklik denemesinden sonra eklendi.
+  Valid denemesi (ham, 5 T1 + 5 T2): 9/10 geçerli JSON (1'i 4.500 token'da kesildi), tüm kurallar 0/10 (eksik/yanlış alan adları).
+
+## E12 · Koşul B, dondurulan puanlama ve ana sonuç (8.1 / 9.2, 13 Ara)
+
+- **Koşul B** bitti: ham (56,5 dk) ve GPT-4.1 mini (19,8 dk, 1.106.110 + 82.132 token, liste fiyatıyla ~0,57 $). API hatası 0;
+  ham modelde 3 cevap 4.500 token sınırında kesildi.
+- **Puanlama** `src/analyze.py` başında yazılı ve donduruldu. İlke: kural ancak modele giden promptta yazıyorsa sayılır. E11'deki
+  ön sayılar bununla değişti. Sağlama: 300 program kaydında denetçi sonucu birebir yeniden üretildi.
+
+  | Hatasız cevap (150) | Eğitilmiş | GPT-4.1 mini | Ham |
+  |---|---|---|---|
+  | Koşul A (T1 / T2) | **94** (17 / 77) | 30 (12 / 18) | 0 |
+  | Koşul B (T1 / T2) | 94 (aynı koşu) | **93** (17 / 76) | 0 |
+  | Koşul B, metin sınırı 1.200 | 97 | 96 | 0 |
+  | Koşul B, uyarılar da hata | 82 | 79 | 0 |
+  | Koşul B, biçim onarılmış | 94 | 94 | 33 |
+  | Koşul B, denetçinin tamamı | 97 | 83 | 0 |
+
+  Eğitilmiş - GPT (B): fark 0,7 puan, %95 GA -7,3 / +8,7, McNemar p = 1,0. Eğitilmiş - ham (A, B) ve eğitilmiş - GPT (A): p < 0,001.
+- **Hatalar:** eğitilmiş T1'de aday dışı egzersiz 23/60 (yer bazında uyum %96,1); T2'de `revision_replace_day` 1/5 (eğitimde
+  yalnız 52 örnek). GPT T1'de yanlış gün sayısı 13, iç terim 13.
+- **JSON modu yan etkisi:** GPT'de 4 boş/yanlış nesne (`{}`, `tool_uses`), ham modelde 33 (`{"": ...}`, `{}`). Ham modelin koşul
+  A'daki 8 sohbet cevabı düşünme kanalı açtı (araç sonucundan sonra); parser bu metni üç modelde de temizler.
+- **Açık:** içerik kalitesi (hakem), eşzamanlı yük, güç.
