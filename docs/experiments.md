@@ -339,3 +339,41 @@ batch üretimi ve kaybı değiştirir):
 - **JSON modu yan etkisi:** GPT'de 4 boş/yanlış nesne (`{}`, `tool_uses`), ham modelde 33 (`{"": ...}`, `{}`). Ham modelin koşul
   A'daki 8 sohbet cevabı düşünme kanalı açtı (araç sonucundan sonra); parser bu metni üç modelde de temizler.
 - **Açık:** içerik kalitesi (hakem), eşzamanlı yük, güç.
+
+## E13 · Kör LLM hakem (8.2, 13 Ara)
+
+- **Hakem:** `qwen3.8-flash-next` (EVREN), `prompts/judge_v1.md`, sıcaklık 0, seed 2026, reasoning_effort medium, JSON şeması. Öğretmen değil,
+  karşılaştırılan model değil. Girdi: Tablo 2 cevapları (eğitilmiş zorlamasız, GPT ve ham JSON modunda), düz metin, adsız, A/B/C.
+- **Tasarım:** 150 soru x 2 tur (karışık sıra + tersi) = 300 çağrı. Puan = iki turun ortalaması, genel puan = 4 ölçütün ortalaması.
+  Analiz `src/judge_report.py` sonuçlar görülmeden yazıldı: eşleştirilmiş Wilcoxon, Holm (2 ana test), bootstrap %95 GA.
+- **Sınama** (`--calib`, valid, 20 soru): bilerek bozulan 40 cevabın 40'ında hedef ölçütün puanı düştü.
+- **Koşu:** 64,7 dk + 8,1 dk, kayıtlı 1.189.508 + 1.384.840 token, ~3,13 CR (başarısız denemeler hariç). **Protokol sapması:** 3 çağrı
+  (tT1-00026/1, tT1-00039/2, tT1-00083/2) 12.000 token sınırında kesildi. Puanlara bakılmadan sınır 16.000 yapılıp yalnız bunlar yinelendi.
+
+  | 1-5 | Eğitilmiş | GPT-4.1 mini | Ham |
+  |---|---|---|---|
+  | **Genel** | **4,01** | **4,13** | 3,11 |
+  | T1 / T2 | 4,03 / 3,99 | 4,02 / 4,21 | 2,86 / 3,28 |
+  | Doğruluk | 3,27 | 3,75 | 2,48 |
+  | Güvenlik | 4,42 | 4,31 | 3,88 |
+  | Kişiye uygunluk | 3,75 | 3,76 | 2,13 |
+  | Türkçe | 4,58 | 4,72 | 3,96 |
+
+  Eğitilmiş - ham: +0,89 (GA 0,71 / 1,08, p < 0,001). Eğitilmiş - GPT: -0,13 (GA -0,30 / +0,06, Holm p = 0,043). Boş cevaplı 12 soru
+  çıkınca -0,22 (GA -0,37 / -0,08, p = 0,003).
+- **Güvenilirlik:** iki tur Spearman 0,86 (Türkçe 0,61). Sıra etkisi A 3,84, B 3,68, C 3,73. Uzunluk-puan ilişkisi T1 0,29, T2 0,20.
+  Hatasız cevapların hakem puanı daha yüksek (eğitilmiş 4,17 / 3,73, GPT 4,35 / 3,79).
+- **Fark nereden geliyor (keşif amaçlı):** `revision_swap` (doğruluk 2,45 / 4,05, n = 11) ve `training_performance` (3,12 / 4,46, n = 13).
+  Elle kontrol: 17 öneri kartının en az 4'ünde metin ve kart farklı hareket söylüyor (GPT 25'te 1). İki soruda eğitilmiş model ikinci turda
+  yeniden araç çağırdı, cevap boş kaldı. GPT'nin `general_no_tool` kaybı 4 boş JSON nesnesinden.
+- **Açık:** uzman spot kontrolü (8.3). Hakemin insanla uyumu ölçülmedi.
+
+## E14 · İnsan spot kontrolü: protokol (8.3, 13 Ara, sonuç bekleniyor)
+
+- **Amaç:** hakemi sınamak, modelleri yeniden sıralamak değil (10 soru bunun için az).
+- **Örneklem:** 10 soru x 3 model = 30 cevap (4 program, 6 sohbet), tabakalı rastgele, seed 2026, hakem puanlarına bakılmadan. Boş veya
+  ham JSON içeren sorular ile proje sahibinin daha önce gördüğü 7 soru çıkarıldı. Bu yüzden ortalamalar Tablo 3 ile değil, hakemin aynı
+  30 cevaba verdiği puanlarla karşılaştırılır.
+- **Form:** `src/human_check.py build`, çevrimdışı tek HTML. Model adı, test kimliği ve hakem puanı içermez, harf sırası dengeli.
+  Ölçütler hakemle aynı dört ölçüt.
+- **Önceden sabitlenen ölçüt:** genel puanda insan-hakem Spearman korelasyonu. ≥ 0,6 uyumlu, 0,4-0,6 orta, < 0,4 zayıf.

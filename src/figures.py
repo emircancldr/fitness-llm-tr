@@ -176,6 +176,29 @@ def card(m, path):
     fig.savefig(path), plt.close(fig)
 
 
+def judge(means, path):
+    """Hakem puanları: satır = ölçüt, nokta = model. means: hakem_ortalamalar.csv (gorev, run, genel, 4 ölçüt)."""
+    M = means[means.gorev == "toplam"].set_index("run")
+    rows = [("Genel ortalama", "genel"), ("Doğruluk", "dogruluk"), ("Güvenlik", "guvenlik"), ("Kişiye uygunluk", "kisiye_uygunluk"),
+            ("Türkçe", "turkce")]
+    fig, ax = plt.subplots(figsize=(10, 5))
+    fig.subplots_adjust(left=.17, right=.96, top=.82, bottom=.17)
+    ax.set(xlim=(.95, 5.15), ylim=(len(rows) - .5, -.5), yticks=range(len(rows)), xticks=[1, 2, 3, 4, 5])
+    ax.set_yticklabels([r[0] for r in rows])
+    ax.get_yticklabels()[0].set_fontweight("bold")
+    ax.grid(axis="x", color=GRID, lw=.8, zorder=0)
+    ax.axhline(.5, color=GRID, lw=.8)
+    for i, (_, c) in enumerate(rows):
+        for r, o in (("trained", -.26), ("gpt41mini_json", 0), ("base_json", .26)):
+            v = M.loc[r, c]
+            ax.plot(v, i + o, "o", ms=10, color=COLOR[KEY[r]], mec="white", mew=2, zorder=4)
+            ax.text(v + .07, i + o, tr(v, 2), va="center", fontsize=9.5)
+    head(fig, "İçerik puanı: eğitim büyük fark yarattı, GPT-4.1 mini doğrulukta önde",
+         "Kör hakem (Qwen3.8), 1-5 puan, 150 soru, her soru ters sırayla iki kez. GPT ve ham modelde JSON modu açık.", gap=.055)
+    legend(fig, ["trained", "gpt", "base"], marker="o")
+    fig.savefig(path), plt.close(fig)
+
+
 def draw(df, m, t, err, out: Path) -> None:
     overall(m, out / "01_genel_sonuc.png")
     criteria(m, out / "02_olcut_bazinda.png")
