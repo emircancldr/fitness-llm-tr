@@ -7,7 +7,7 @@ Her model için 5 test:
   4. round2_json   : araç sonuçları eklenir → tool_choice=none + response_format=json_object → şemaya uygun JSON
   5. json_schema   : 4 ile aynı ama response_format=json_schema (destekleniyor mu?)
 
-Yalnız SENTETİK veri gönderilir (gerçek kullanıcı verisi / RepraFit promptu yok).
+Yalnız SENTETİK veri gönderilir (gerçek kullanıcı verisi yok).
 Anahtar .env'den okunur (EVREN_API_KEY, EVREN_BASE_URL).
 
 Kullanım:

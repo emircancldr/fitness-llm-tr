@@ -9,7 +9,7 @@ validator'dan geçenler kalır); T2 + uç durum + güvenlik cevapları deepseek;
 - Kaldığı yerden devam: data/raw/samples.jsonl ve questions.jsonl okunur, bitmiş işler atlanır (Ctrl+C güvenli).
 - Model başına uyarlanabilir eşzamanlılık: 429 gelince düşer, başarı serisinde yükselir (EVREN yoğunlukta ~2/model).
 - Validator'dan geçemeyen örnek bir kez farklı seed'le yeniden üretilir; ret oranı öğretmen bazında loglanır.
-- Son tarih: --deadline sonrasında yeni iş başlatılmaz (varsayılan 30 Kas 23:45).
+- Son tarih: --deadline sonrasında yeni iş başlatılmaz (ör. --deadline 2026-11-30T23:45:00; verilmezse sınır yok).
 
 Yalnız SENTETİK veri gönderilir. Çıktılar data/raw/ (gitignored).
 
@@ -427,7 +427,7 @@ class Run:
         self.args = args
         self.catalog = _cached_catalog()
         self.tools = load_tools()
-        self.deadline = dt.datetime.fromisoformat(args.deadline)
+        self.deadline = dt.datetime.fromisoformat(args.deadline) if args.deadline else dt.datetime.max
         self.stats = defaultdict(Counter)       # teacher → ok/fail/api
         self.t_start = time.time()
         self.done_n = 0
@@ -498,7 +498,7 @@ class Run:
         questions = {q["id"]: q["question"] for q in read_jsonl(QUESTIONS_FILE)}
         test_q = {q["id"]: q["question"] for q in read_jsonl(TEST_QUESTIONS_FILE)}
         print(f"Başlangıç: {len(done)} örnek bitmiş, {len(questions)} soru hazır, {len(test_q)} test sorusu hazır · "
-              f"son tarih {self.deadline:%d.%m %H:%M}")
+              f"son tarih {args.deadline or 'yok'}")
 
         # --- iş kuyrukları
         t2_need_q = [s for s in train if s["task"] == "T2" and s["id"] not in done and s["id"] not in questions]
@@ -613,7 +613,7 @@ def main() -> None:
     ap.add_argument("--mock", action="store_true")
     ap.add_argument("--skip-test", action="store_true", help="test sorularını üretme")
     ap.add_argument("--reasoning", default="low", choices=["low", "medium", "high", "default"])
-    ap.add_argument("--deadline", default="2026-11-30T23:45:00")
+    ap.add_argument("--deadline", help="bu saatten sonra yeni iş başlatma (ISO biçimi)")
     ap.add_argument("--redo-category", action="append", help="bu kategoriyi güncel promptla yeniden üret (tekrarlanabilir)")
     ap.add_argument("--ds-t1-share", type=float, default=0.3, help="sohbet öğretmeninin T1'e ayırdığı iş payı")
     args = ap.parse_args()

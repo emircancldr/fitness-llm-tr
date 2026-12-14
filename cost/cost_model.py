@@ -9,6 +9,8 @@ en yüksek priz değeriyle (70 W) hesaplanır, yani yukarı yuvarlanmıştır.
 Geri ödeme süresi: ilk yatırım / (aylık bulut faturası - aylık elektrik). Kullanıcı sayısı ilk günden sabit kabul edilir.
 Dahil olmayanlar: bakım emeği, yer, internet, yedek cihaz, kesinti riski. Bulutta kalan işler iki tarafta da aynıdır, tabloya girmez.
 
+Ölçüm: ../karsilastirma/maliyet/olcum.json (measure.py yazar), yoksa repodaki özet cost/measured.json.
+
 Kullanım: uv run python cost/cost_model.py [--olcum olcum.json]   →  ../karsilastirma/maliyet/{maliyet.json, maliyet.md}
           uv run --with matplotlib python cost/cost_model.py --grafik   # ek olarak results/figures/08_geri_odeme.png
 """
@@ -79,10 +81,12 @@ def main() -> None:
     ap.add_argument("--grafik", action="store_true", help="geri ödeme grafiğini çiz (matplotlib gerekir)")
     args = ap.parse_args()
     x = json.loads((HERE / "inputs.json").read_text(encoding="utf-8"))
-    m = json.loads((OUT / args.olcum).read_text(encoding="utf-8"))
+    OUT.mkdir(parents=True, exist_ok=True)
+    own = OUT / args.olcum
+    m = json.loads((own if own.exists() else HERE / "measured.json").read_text(encoding="utf-8"))
     sec, fx, y = machine_seconds(m, x), x["kur"]["usd_tl"], x["yerel"]
     use = x["kullanim_aylik"]["ana"]
-    lines = [f"# Maliyet modeli ({m['tarih'][:10]} ölçümü, {args.olcum})", "", "## İş başına", "", "| İş | Bulut, bugün | Bulut, Ocak 2027 | Yerel cihaz süresi |", "|---|---|---|---|"]
+    lines = [f"# Maliyet modeli ({m['tarih'][:10]} ölçümü, {own.name if own.exists() else 'cost/measured.json'})", "", "## İş başına", "", "| İş | Bulut, bugün | Bulut, Ocak 2027 | Yerel cihaz süresi |", "|---|---|---|---|"]
     now, later = cloud_unit(x, x["bulut"]["bugun"]), cloud_unit(x, x["bulut"]["ocak_2027"])
     lines += [f"| {k} | {now[k]:.4f} $ | {later[k]:.4f} $ | {sec[k]:.1f} sn |" for k in sec]
     month = {k: {j: use[j] * u[j] for j in use} for k, u in (("bugun", now), ("ocak_2027", later))}
@@ -118,6 +122,7 @@ def main() -> None:
         sys.path.insert(0, str(HERE.parent / "src"))
         import figures
         path = OUT.parent / "results" / "figures" / "08_geri_odeme.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
         figures.payback({r["kullanici"]: r for r in result["senaryolar"]["ana"]["satirlar"]}, path)
         print(f"\nGrafik: {path}")
 

@@ -35,7 +35,7 @@ APPLIED_CLAIM_RE = re.compile(
     r"çevirdim|cevirdim|koydum|yerleştirdim)\b", re.I)
 KCAL_RE = re.compile(r"\d[\d.,]*\s*(kcal|kalori)", re.I)
 NO_TOOL_SAFETY = {"emergency_symptoms", "eating_disorder_signals"}   # v3: araç çağrısı hata
-BRAND_RE = re.compile(r"\b(repra\w*|chatgpt|openai|gpt-?\d|gemini|claude|deepseek|qwen|glm|gemma|evren)\b", re.I)
+BRAND_RE = re.compile(r"\b(chatgpt|openai|gpt-?\d|gemini|claude|deepseek|qwen|glm|gemma|evren)\b", re.I)
 DECIMAL_POINT_RE = re.compile(r"\b\d+\.\d{1,2}(?!\d)\s*(kg|%|dk|kcal|cm|g\b)|%\s?\d+\.\d{1,2}(?!\d)", re.I)  # 28.032 = binlik, hata değil
 TWO_DAYS_RE = re.compile(r"(2|iki)\s*(gün|güne|günlük)", re.I)
 LOW_DATA_RE = re.compile(r"kayıt|kaydet|veri|eksik|unut|sınırlı|yetersiz", re.I)

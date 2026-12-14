@@ -1,0 +1,129 @@
+{
+ "aciklama": "measure.py ölçümünün özeti (tek tek iş kayıtları hariç). cost_model.py, kendi ölçümün yoksa bunu kullanır.",
+ "tarih": "2026-12-14T05:35:57",
+ "model": "gemma-4-e4b-fitness-tr-mlx",
+ "makine": "Mac mini M6, 16 GB, macOS 27",
+ "bolumler": {
+  "boşta": {
+   "sure_sn": 60,
+   "isler": {},
+   "ekran_karti_w": 0.01
+  },
+  "sohbet x1": {
+   "sure_sn": 150,
+   "isler": {
+    "sohbet": {
+     "is": 17,
+     "saatte": 386.8,
+     "ortalama_sn": 9.3,
+     "medyan_sn": 9.4,
+     "en_uzun_sn": 16.14,
+     "hatali": 0,
+     "girdi_ort": 8360,
+     "cikti_ort": 219
+    }
+   },
+   "ekran_karti_w": 7.28
+  },
+  "sohbet x2": {
+   "sure_sn": 120,
+   "isler": {
+    "sohbet": {
+     "is": 21,
+     "saatte": 593.8,
+     "ortalama_sn": 12.1,
+     "medyan_sn": 11.4,
+     "en_uzun_sn": 21.97,
+     "hatali": 0,
+     "girdi_ort": 8520,
+     "cikti_ort": 230
+    }
+   },
+   "ekran_karti_w": 11.93
+  },
+  "sohbet x4": {
+   "sure_sn": 120,
+   "isler": {
+    "sohbet": {
+     "is": 33,
+     "saatte": 944.3,
+     "ortalama_sn": 15.0,
+     "medyan_sn": 15.2,
+     "en_uzun_sn": 26.14,
+     "hatali": 0,
+     "girdi_ort": 7280,
+     "cikti_ort": 220
+    }
+   },
+   "ekran_karti_w": 15.4
+  },
+  "program x1": {
+   "sure_sn": 150,
+   "isler": {
+    "program": {
+     "is": 4,
+     "saatte": 93.1,
+     "ortalama_sn": 38.6,
+     "medyan_sn": 37.0,
+     "en_uzun_sn": 51.37,
+     "hatali": 0,
+     "girdi_ort": 4385,
+     "cikti_ort": 1042
+    }
+   },
+   "ekran_karti_w": 5.56
+  },
+  "ses x1": {
+   "sure_sn": 90,
+   "isler": {
+    "ses": {
+     "is": 5,
+     "saatte": 182.5,
+     "ortalama_sn": 19.7,
+     "medyan_sn": 18.7,
+     "en_uzun_sn": 24.18,
+     "hatali": 0,
+     "ses_sn_ort": 195.5,
+     "karakter_ort": 2465
+    }
+   },
+   "ekran_karti_w": 0.0
+  },
+  "karışık": {
+   "sure_sn": 210,
+   "isler": {
+    "program": {
+     "is": 3,
+     "saatte": 46.7,
+     "ortalama_sn": 77.1,
+     "medyan_sn": 59.3,
+     "en_uzun_sn": 124.98,
+     "hatali": 0,
+     "girdi_ort": 4813,
+     "cikti_ort": 1187
+    },
+    "ses": {
+     "is": 8,
+     "saatte": 130.6,
+     "ortalama_sn": 27.5,
+     "medyan_sn": 27.6,
+     "en_uzun_sn": 28.94,
+     "hatali": 0,
+     "ses_sn_ort": 197.9,
+     "karakter_ort": 2469
+    },
+    "sohbet": {
+     "is": 28,
+     "saatte": 461.8,
+     "ortalama_sn": 15.3,
+     "medyan_sn": 14.4,
+     "en_uzun_sn": 29.06,
+     "hatali": 0,
+     "girdi_ort": 8147,
+     "cikti_ort": 215
+    }
+   },
+   "ekran_karti_w": 10.79
+  }
+ }
+}
