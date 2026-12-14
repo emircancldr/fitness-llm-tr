@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Bu çalışmayı kullanırsan lütfen aşağıdaki gibi atıf yap."
+type: software
+title: "fitness-llm-tr: 16 GB bellekli tek bilgisayarda çalışan Türkçe antrenman koçu"
+authors:
+  - family-names: "Çaldır"
+    given-names: "Emircan"
+repository-code: "https://github.com/emircancldr/fitness-llm-tr"
+license: Apache-2.0
+keywords:
+  - türkçe
+  - küçük dil modeli
+  - lora
+  - bilgi damıtımı
+  - metinden sese
+  - fitness

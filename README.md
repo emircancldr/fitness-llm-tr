@@ -9,7 +9,7 @@ Kullanıcının verisi yapay zekâ için başka bir sunucuya gitmez.
 > distilled data, and speech comes from yazgı-tts-1 with a fitness-specific text normalizer. On 150 unseen test prompts it follows the
 > task rules as often as GPT-4.1 mini (94 vs. 93). A blind LLM judge rates its content slightly lower (4.01 vs. 4.13 out of 5).
 
-Bu bir bitirme projesidir. Repoda veri üretimi, eğitim, değerlendirme, ses ve maliyet kodlarının tamamı var.
+[Emircan Çaldır](https://github.com/emircancldr)'ın bitirme projesidir. Repoda veri üretimi, eğitim, değerlendirme, ses ve maliyet kodlarının tamamı var.
 Model ağırlıkları ve veri seti Hugging Face'te yayımlanmak üzere hazırlanıyor, bağlantılar buraya eklenecek.
 
 ## Öne çıkan sonuçlar
@@ -199,9 +199,23 @@ Ayarlar, istatistikler, başarısız denemeler ve protokol değişiklikleri dahi
 | [data/](data/) | Veri sürümünün özeti ve sentetik ses metinleri. Asıl veri Hugging Face'te yayımlanacak |
 | [docs/](docs/) | Deney kayıtları ve grafikler |
 
-## Lisans ve teşekkür
+## Lisans ve atıf
 
-Kod [Apache 2.0](LICENSE) ile lisanslıdır. © 2026 Emircan Çaldır
+© 2026 **Emircan Çaldır**. Kod [Apache 2.0](LICENSE) ile lisanslıdır: ticari işler dahil kullanabilir, değiştirebilir ve dağıtabilirsin. Kodu veya ondan türettiğin bir
+çalışmayı dağıtırken telif satırını ve [NOTICE](NOTICE) dosyasındaki atfı korumalısın.
+
+Bir yazıda, sunumda veya üründe yararlandıysan şöyle atıf yapabilirsin:
+
+```bibtex
+@software{caldir_fitness_llm_tr_2026,
+  author = {Çaldır, Emircan},
+  title  = {fitness-llm-tr: 16 GB bellekli tek bilgisayarda çalışan Türkçe antrenman koçu},
+  year   = {2026},
+  url    = {https://github.com/emircancldr/fitness-llm-tr}
+}
+```
+
+### Kullanılan modeller ve altyapı
 
 - **Taban model:** Gemma 4 E4B (Google, Apache 2.0)
 - **Öğretmen modeller:** DeepSeek V4.1 Flash (MIT), Gemma 4 31B (Apache 2.0), GLM-5.3 (Z.AI, GLM-5.3 License). Hakem: Qwen3.8 (Qwen Community License)
