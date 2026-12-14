@@ -2,8 +2,10 @@
 
   metin ─► normalize.prepare() ─► yazgı-tts-1 (CPU) ─► sessizlik denetimi ─► (gerekirse hız) ─► mp3 veya wav
 
-  - Denetim: seste 2 sn'den uzun sessizlik varsa başka tohumla en çok 2 kez daha dener, en az sessizliği olanı verir. Kısa atlamaları yakalamaz.
-  - Model aynı anda tek ses üretir; istekler sıraya girer.
+  - Uzun metin cümle sınırlarından en çok 450 karakterlik parçalara bölünür (E15'te denenen uzunluk); parçalar arasına 0,35 sn ara konur.
+  - Denetim: bir parçada 2 sn'den uzun sessizlik varsa yalnız o parça başka tohumla en çok 2 kez daha denenir, en az sessizliği olan alınır.
+    Sessizlik bırakmayan kısa atlamaları yakalamaz.
+  - Model aynı anda tek parça üretir; istekler parça parça sıraya girer.
   - `instructions` (ton cümlesi) kabul edilir ama kullanılmaz: yazgı'da duygu ayarı yok.
   - Metinler hiçbir yere yazılmaz; günlükte yalnız uzunluk ve süreler var.
   - TTS_TOKEN (.env) doluysa her istekte `Authorization: Bearer ...` aranır. Dışarıya açmak (--host) token olmadan mümkün değildir.
@@ -15,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -38,6 +41,7 @@ VOICES = {"yazgi-female-01": "female-01", "yazgi-male-04": "male-04"}
 SEEDS = (2026, 2027, 2028)
 MEDIA = {"mp3": "audio/mpeg", "wav": "audio/wav"}
 LOCAL = ("127.0.0.1", "localhost", "::1")
+PIECE, PAUSE = 450, 0.35
 
 
 class SpeechRequest(BaseModel):
@@ -57,21 +61,43 @@ class Engine:
             tts.say("Isınma cümlesi.", voice="female-01", seed=SEEDS[0])
         self.tts, self.lock = tts, threading.Lock()
 
-    def speak(self, text: str, voice: str) -> tuple[np.ndarray, dict]:
-        given, best, waited = prepare(text), None, time.perf_counter()
-        with self.lock:
-            start = time.perf_counter()
-            for attempt, seed in enumerate(SEEDS, 1):
-                audio = np.asarray(self.tts.say(given, voice=voice, seed=seed), dtype=np.float32)
-                silence = sum(d for _, d in quiet_gaps(audio, RATE)) if len(audio) else float("inf")
-                if best is None or silence < best[1]:
-                    best = (audio, silence)
-                if not silence:
-                    break
-            done = time.perf_counter()
+    def _piece(self, text: str, voice: str) -> tuple[np.ndarray, float, int]:
+        best = None
+        for attempt, seed in enumerate(SEEDS, 1):
+            audio = np.asarray(self.tts.say(text, voice=voice, seed=seed), dtype=np.float32)
+            silence = sum(d for _, d in quiet_gaps(audio, RATE)) if len(audio) else float("inf")
+            if best is None or silence < best[1]:
+                best = (audio, silence)
+            if not silence:
+                break
         if not len(best[0]):
             raise RuntimeError("model boş ses üretti")
-        return best[0], {"deneme": attempt, "kalan_sessizlik_sn": round(best[1], 1), "bekleme_sn": round(start - waited, 2), "uretim_sn": round(done - start, 2)}
+        return *best, attempt
+
+    def speak(self, text: str, voice: str) -> tuple[np.ndarray, dict]:
+        out, silence, attempts, redone, waited, made = [], 0.0, 1, 0, 0.0, 0.0
+        for piece in pieces(prepare(text)):
+            asked = time.perf_counter()
+            with self.lock:
+                start = time.perf_counter()
+                audio, quiet, tries = self._piece(piece, voice)
+                made += time.perf_counter() - start
+            waited += start - asked
+            out += [audio, np.zeros(int(PAUSE * RATE), np.float32)]
+            silence, attempts, redone = silence + quiet, max(attempts, tries), redone + (tries > 1)
+        return np.concatenate(out[:-1]), {"parca": len(out) // 2, "yenilenen": redone, "deneme": attempts, "kalan_sessizlik_sn": round(silence, 1),
+                                          "bekleme_sn": round(waited, 2), "uretim_sn": round(made, 2)}
+
+
+def pieces(text: str, limit: int = PIECE) -> list[str]:
+    """Cümleleri `limit` karaktere kadar birleştirir. Rakamdan sonraki nokta (2. set) cümle sonu sayılmaz."""
+    out: list[str] = []
+    for sentence in re.split(r"(?<=[^\W\d][.!?…])\s+", text.strip()):
+        if out and len(out[-1]) + 1 + len(sentence) <= limit:
+            out[-1] += " " + sentence
+        else:
+            out.append(sentence)
+    return out
 
 
 def encode(audio: np.ndarray, speed: float, fmt: str) -> bytes:

@@ -446,10 +446,45 @@ batch üretimi ve kaybı değiştirir):
 ## E16 · Yerel ses servisi (6.3, 14 Ara)
 
 - **Ne:** `tts/tts_server.py`, OpenAI `/v1/audio/speech` ile aynı istek biçimi (OpenAI istemcisi yalnız adres değiştirilerek çalıştı). Düzeltici +
-  yazgı + sessizlik denetimi + mp3/wav. Token desteği var, metinler günlüğe yazılmaz. 15 birim testi (sahte modelle).
+  yazgı + sessizlik denetimi + mp3/wav. Token desteği var, metinler günlüğe yazılmaz. 16 birim testi (sahte modelle).
 - **Sessizlik denetimi:** 2 sn'den uzun iç sessizlikte başka tohumla en çok 2 kez yeniden üretir. E15'te cümle atlayan 3 C sesinin (female-01)
   2'sinde (tts-s09, tts-g05) sorunu ikinci denemede giderdi; sessizlik bırakmayan 2 kelimelik atlamayı (tts-s19) yakalamadı. E15 sesleri ve puanları
   değiştirilmedi.
 - **Varsayılan ses:** female-01. Baştan seçilen asıl ses ve dinleyicinin en doğal bulduğu ses. Cümle atlama eğilimi (E15: C'de 40'ta 3) denetimle
   azaltıldı, tamamen kapanmadı. Hiç atlamayan male-04 ikinci ses olarak kalır.
 - **Gerçek uzunlukta deneme (2.439 karakter, male-04):** 181 sn ses 20,0 sn'de hazır. Servisin belleği 1,7 GB. Dil modeli çalışmıyorken ölçüldü.
+- **Düzeltme (yük denemesinde bulundu):** uzun anlatımda tek bir sessizlik 3 dakikanın tamamını yeniden ürettiriyordu (60 sn). Servis artık metni
+  cümle sınırından en çok 450 karakterlik parçalara bölüyor ve yalnız bozuk parçayı yeniliyor: female-01 ile 6 anlatım 20-26 sn (3 parça
+  yenilendi), male-04 ile 3 anlatım 18 sn. 450 karaktere kadar olan metinlerde davranış E15'teki ile aynı.
+
+## E17 · Kapasite, güç ve maliyet (8.6 / 9.1, 14 Ara)
+
+- **Ölçüm (`cost/measure.py`):** Mac mini M6 16 GB, LM Studio (4 paralel istek, 16K bağlam) + ses servisi (female-01). Girdiler doğrulama kümesinden, test
+  kümesi kullanılmadı. Yük başına 90-210 sn, hatalı iş 0.
+
+  | Yük | Ortalama süre | Saatte iş | Ekran kartı gücü, ortalama |
+  |---|---|---|---|
+  | Sohbet x1 / x2 / x4 | 9,3 / 12,1 / 15,0 sn | 387 / 594 / 944 | 7,3 / 11,9 / 15,4 W |
+  | Program x1 | 38,6 sn (4 iş) | 93 | 5,6 W |
+  | Ses x1 (2.465 karakter, 195 sn ses) | 19,7 sn (5 iş) | 182 | 0 W (işlemcide çalışır) |
+  | Karışık: 2 sohbet + 1 program + 1 ses | 15,3 / 77,1 / 27,5 sn | 462 / 47 / 131 | 10,8 W |
+
+- **Güç ölçümünün sınırı:** powermetrics bu cihazda (M6, macOS 27) işlemci gücünü her yükte 0 verdi, ses üretirken bile. "Toplam" değeri aslında yalnız ekran
+  kartıdır ve toplam tüketim olarak kullanılmaz. Maliyette Apple'ın priz değerleri kullanıldı (boşta 4 W, en yüksek 70 W), yani gider yukarı yuvarlandı.
+  Betik artık bu durumda toplamı boş bırakıyor.
+- **Kapasite formülünün denetimi:** iş sürelerinden hesaplanan ekran kartı doluluğu karışık yükte %99 çıktı (462 sohbet x 3,8 sn + 47 program x 38,7 sn), formül
+  ölçümle uyuşuyor. Darboğaz ekran kartıdır: aktif kullanıcı ayda 269 sn ekran kartı, 80 sn işlemci kullanır.
+- **Maliyet (`cost/cost_model.py`, girdiler ve kaynakları `cost/inputs.json`):** aktif kullanıcı = ayda 30 mesaj, 4 program, 4 sesli anlatım. Bir cihaz 2.341 kullanıcıya
+  yetiyor (varsayım: kullanımın %12'si en yoğun saatte, hedef doluluk %70).
+
+  | Kullanıcı | Bulut bugün / Ocak 2027 (TL/ay) | Cihaz | Yerel, cihaz payı dahil / yalnız elektrik (TL/ay) | Geri ödeme bugün / Ocak 2027 (ay) |
+  |---|---|---|---|---|
+  | 100 | 1.702 / 886 | 1 | 1.690 / 23 | 35,7 / 69,6 |
+  | 1.000 | 17.015 / 8.856 | 1 | 1.728 / 61 | 3,5 / 6,8 |
+  | 10.000 | 170.150 / 88.563 | 5 | 8.850 / 517 | 1,8 / 3,4 |
+  | 100.000 | 1.701.502 / 885.625 | 43 | 76.699 / 5.033 | 1,5 / 2,9 |
+
+  Başa baş: 100 kullanıcı (bugün), 192 (Ocak 2027). Yoğun saat payı %30 olursa kapasite 936, 100.000 kullanıcı için 107 cihaz, geri ödeme 3,8 / 7,3 ay.
+- **Dahil olmayanlar:** personel, yer, internet, yedek cihaz, bulut vergisi. Ocak 2027 modellerinin kalitesi ölçülmedi. Çok cihazlı kurulum denenmedi.
+- **Gizlilik denetimi:** LM Studio (127.0.0.1) ve ses servisi (127.0.0.1) dışarıya kapalı. Ses servisi metin kaydetmiyor. LM Studio'nun günlüğü mesaj metnini diske
+  yazıyor (`logSensitiveData: true`), bu çalışmanın koşularında yalnız sentetik veri geçti. **Gerçek kullanıcıdan önce kapatılacak.**

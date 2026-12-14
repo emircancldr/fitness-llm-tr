@@ -1,0 +1,33 @@
+{
+ "kullanim_aylik": {
+  "aciklama": "Aktif kullanıcı başına aylık kullanım. Ana senaryo: günde 1 mesaj, haftada 1 program, haftada 1 sesli anlatım (2.500 karakter, yaklaşık 3 dk).",
+  "az": {"sohbet": 10, "program": 1, "ses": 1},
+  "ana": {"sohbet": 30, "program": 4, "ses": 4},
+  "cok": {"sohbet": 100, "program": 4, "ses": 6}
+ },
+ "anlatim_karakter": 2500,
+ "bulut": {
+  "token": {
+   "kaynak": "gpt-4.1-mini, 150 test girdisi (koşul A), çağrıların toplamı",
+   "sohbet": {"girdi": 9320, "onbellek": 4099, "cikti": 174},
+   "program": {"girdi": 4403, "onbellek": 111, "cikti": 1026}
+  },
+  "bugun": {
+   "ad": "gpt-4.1-mini + gpt-4o-mini-tts", "girdi": 0.40, "onbellek": 0.10, "cikti": 1.60,
+   "ses_usd_dk": 0.0217, "ses_karakter_dk": 919,
+   "kaynak": "developers.openai.com model sayfaları (13-14 Ara 2026); ses dakikası TTS-40'ta ölçüldü (0,315 $ / 14,56 dk). Modeller 14 ve 6 Ocak 2027'de kapanıyor."
+  },
+  "ocak_2027": {
+   "ad": "gpt-6-luna + tts-1", "girdi": 0.10, "onbellek": 0.01, "cikti": 0.50, "ses_usd_1m_karakter": 15.0,
+   "kaynak": "developers.openai.com/api/docs/pricing (14 Ara 2026). Token sayısının aynı kalacağı varsayıldı; bu modellerin kalitesi ölçülmedi."
+  }
+ },
+ "yerel": {
+  "cihaz_tl": 59999, "cihaz": "Mac mini M6, 16 GB, 256 GB (Türkiye liste fiyatı, KDV dahil, yetkili satıcı ve basın, 14 Ara 2026)", "amortisman_ay": 36,
+  "bosta_w": 4, "en_yuksek_w": 70, "guc_kaynak": "support.apple.com/103253 (21 Eyl 2026), prizden ölçülmüş",
+  "elektrik_tl_kwh": {"gunde_30_kwh_alti": 6.59, "ustu": 7.32}, "elektrik_kaynak": "Ticarethane, alçak gerilim, tek zamanlı, 4 Nis 2026 tablosu (5,352 / 5,934 TL vergisiz); vergiler dahil değer ikincil kaynaktan",
+  "yogun_saat_payi": 0.12, "hedef_doluluk": 0.70
+ },
+ "kur": {"usd_tl": 51.1107, "kaynak": "TCMB döviz satış, 11 Ara 2026, bülten 2026/234"},
+ "kullanici_sayilari": [100, 1000, 10000, 100000]
+}

@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from quality import quiet_gaps  # noqa: E402
-from tts_server import RATE, Engine, create_app  # noqa: E402
+from tts_server import RATE, Engine, create_app, pieces  # noqa: E402
 
 
 def tone(seconds: float) -> np.ndarray:
@@ -85,3 +85,15 @@ def test_quiet_gaps_ignores_edges_and_short_pauses():
     z = lambda s: np.zeros(int(s * RATE), np.float32)  # noqa: E731
     assert quiet_gaps(np.concatenate([z(3), tone(1), z(1), tone(1), z(3)]), RATE) == []
     assert quiet_gaps(np.concatenate([tone(1), z(2.5), tone(1)]), RATE) == [(1.0, 2.5)]
+
+
+def test_long_text_is_split_and_only_bad_piece_is_redone():
+    text = "Bugün 2. sette dur ve dinlen. " * 40                  # 1.200 karakter
+    parts = pieces(text)
+    assert len(parts) == 3 and all(len(p) <= 450 and p.endswith("dinlen.") for p in parts) and " ".join(parts) == text.strip()
+    assert pieces("Kısa metin. İkinci cümle!") == ["Kısa metin. İkinci cümle!"]
+    tts = FakeTTS(bad=1)
+    with client(tts) as c:
+        r = c.post("/v1/audio/speech", json={"input": text})
+    assert r.headers["x-attempts"] == "2" and len(tts.calls) == 4 and float(r.headers["x-silence-seconds"]) == 0
+    assert abs(float(r.headers["x-audio-seconds"]) - (3 * 2 + 2 * 0.35)) < 0.05

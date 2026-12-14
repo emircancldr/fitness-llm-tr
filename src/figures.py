@@ -199,6 +199,36 @@ def judge(means, path):
     fig.savefig(path), plt.close(fig)
 
 
+def payback(rows: dict, path, users=(1000, 10000), span=12):
+    """Birikimli harcama: cihaz bir kez alınır, bulut her ay ödenir. rows: cost_model senaryo satırları."""
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.7))
+    fig.subplots_adjust(left=.07, right=.87, top=.72, bottom=.14, wspace=.5)
+    for ax, n in zip(axes, users):
+        r, x = rows[n], [0, span]
+        own = [r["ilk_yatirim_tl"] + r["elektrik_tl"] * t for t in x]
+        top = r["bulut_tl"]["bugun"] * span
+        unit, div = ("milyon TL", 1e6) if top >= 1e6 else ("bin TL", 1e3)
+        ax.plot(x, [v / div for v in own], color=COLOR["trained"], lw=2, zorder=3)
+        ax.text(span + .25, own[1] / div, "Kendi\ncihazımız", va="center", fontsize=10)
+        for k, ls, label in (("bugun", "-", "Bulut,\nbugün"), ("ocak_2027", (0, (4, 2)), "Bulut,\nOcak 2027")):
+            c, m = r["bulut_tl"][k], r["geri_odeme_ay"][k]
+            ax.plot(x, [0, c * span / div], color=COLOR["gpt"], lw=2, ls=ls, zorder=3)
+            ax.text(span + .25, c * span / div, label, va="center", fontsize=10)
+            ax.plot(m, c * m / div, "o", ms=9, color=INK, mec="white", mew=2, zorder=5)
+            left = k == "bugun"                                    # soldaki etiket çizginin üstüne, sağdaki altına: çakışmasınlar
+            ax.annotate(f"{tr(m, 1)} ay", (m, c * m / div), xytext=(-7, 7) if left else (7, -16), ha="right" if left else "left",
+                        textcoords="offset points", fontsize=10, fontweight="bold")
+        ax.set(xlim=(0, span), ylim=(0, top / div * 1.04), xticks=[0, 3, 6, 9, 12], xlabel="Ay")
+        ax.yaxis.set_major_locator(plt.MaxNLocator(5))
+        ax.yaxis.set_major_formatter(lambda v, _: tr(v, 1) if div == 1e6 and v % 1 else tr(v))
+        ax.tick_params(axis="y", labelcolor=MUTED)
+        ax.grid(axis="y", color=GRID, lw=.8, zorder=0)
+        ax.set_title(f"{n:,} aktif kullanıcı · {r['cihaz']} cihaz · {unit}".replace(",", "."), loc="left", fontsize=11, pad=10)
+    head(fig, "Cihaz bir kez alınıyor, bulut her ay ödeniyor",
+         "Toplam harcama, ilk 12 ay. Nokta: cihazın parasını çıkardığı an. Personel, yer ve yedek cihaz dahil değil.", gap=.07)
+    fig.savefig(path), plt.close(fig)
+
+
 def draw(df, m, t, err, out: Path) -> None:
     overall(m, out / "01_genel_sonuc.png")
     criteria(m, out / "02_olcut_bazinda.png")
