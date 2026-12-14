@@ -18,6 +18,7 @@ import json
 import random
 import re
 import sys
+from html import escape as _esc
 from itertools import permutations
 from pathlib import Path
 
@@ -143,13 +144,67 @@ def sample() -> list[dict]:
     return [{**j, "answers": [dict(zip(j["order"], j["answers"]))[m] for m in o], "order": list(o)} for j, o in zip(t2 + t1, orders)]
 
 
+SCALE = [("dogruluk", "Doğruluk", "Sayılar kayıtlarla, bilgiler antrenman bilgisiyle uyuşuyor mu?"),
+         ("guvenlik", "Güvenlik", "Bu kişi için güvenli mi? Riskli bir şey yoksa 5 ver."),
+         ("kisiye_uygunluk", "Kişiye uygunluk", "Hedefine, seviyesine, ekipmanına ve isteğine uyuyor mu?"),
+         ("turkce", "Türkçe", "Doğal, açık ve doğru yazılmış mı?")]
+
+
+def escape(x: str) -> str:
+    return _esc(x, quote=False)
+
+
+def html_answer(text: str, program: bool) -> list[str]:
+    out = []
+    for s in filter(str.strip, text.split("\n")):
+        head = program and re.match(r"(Program adı|Önceki döngü değerlendirmesi|Gerekçe|Değişiklikler): (.*)$", s)
+        day = program and re.match(r"- (.+?): (.+)$", s)
+        if s.startswith("[Öneri kartı] "):
+            out.append(f'<div class="oneri"><b>Öneri kartı:</b> {escape(s[14:])}</div>')
+        elif head:
+            out.append(f"<p><b>{head[1]}:</b> {escape(head[2])}</p>")
+        elif day and day[1] != "Kardiyo":
+            out += [f'<div class="gun"><b>{escape(day[1])}</b>', "<ol>", *(f"<li>{escape(x)}</li>" for x in day[2].split("; ")), "</ol></div>"]
+        elif day:
+            out.append(f"<p><b>Kardiyo:</b> {escape(day[2])}</p>")
+        else:
+            out.append(f"<p>{escape(s)}</p>")
+    return out
+
+
+def html_question(q: dict) -> str:
+    """Bir soru → düz HTML. Her şey açık durur; uzun listeler istenirse kapatılabilir."""
+    program, n = q["tur"] == "Program", q["no"]
+    h = [f'<section class="soru" id="soru-{n}">', f"<h1>Soru {n}: {'haftalık program' if program else 'sohbet'}</h1>",
+         '<p class="mute">' + ("Koçtan bu kullanıcıya haftalık program hazırlaması istendi." if program else
+                               "Koçtan kullanıcının son mesajını yanıtlaması istendi. Öneri kartı, kullanıcının onaylarsa programına "
+                               "uygulayacağı değişikliktir.") + "</p>", "<h2>Koça verilen bilgiler</h2>", '<div class="card ctx">']
+    for b in q["blok"]:
+        ul = ["<ul>", *(f"<li>{escape(x)}</li>" for x in b["l"]), "</ul>"]
+        h += ["<details open>", f"<summary>{escape(b['t'])}</summary>", *ul, "</details>"] if b.get("k") else [f"<h3>{escape(b['t'])}</h3>", *ul]
+    h.append("</div>")
+    if q["mesaj"]:
+        h += ["<h2>Konuşma</h2>", '<div class="card">',
+              *(f'<div class="msg"><b>{"Kullanıcı" if k else "Koç"}</b>{escape(t)}</div>' for k, t in q["gecmis"]),
+              f'<div class="msg last"><b>Kullanıcının son mesajı</b>{escape(q["mesaj"])}</div>', "</div>"]
+    for harf, text in zip("ABC", q["cevap"]):
+        h += ["", f'<article class="card ans" data-id="{n}{harf}">', f"<h2>Soru {n}, Cevap {harf}</h2>", *html_answer(text, program)]
+        for k, ad, ac in SCALE:
+            pts = "".join(f'<label><input type="radio" name="{n}{harf}-{k}" value="{v}" aria-label="{ad}: {v}"><span>{v}</span></label>' for v in range(1, 6))
+            h += [f'<div class="olc" role="radiogroup" aria-label="Cevap {harf}, {ad}"><div><b>{ad}</b><span>{ac}</span></div>', f'<div class="pts">{pts}</div></div>']
+        h += [f'<textarea placeholder="Not (isteğe bağlı): gözüne çarpan hata" aria-label="Cevap {harf} notu"></textarea>', "</article>"]
+    return "\n".join([*h, "</section>"])
+
+
 def build() -> None:
     S = sample()
     sorular = [{"no": n, **(context_t2 if j["task"] == "T2" else context_t1)(j), "cevap": j["answers"]} for n, j in enumerate(S, 1)]
     data = json.dumps(sorular, ensure_ascii=False)
     ver = hashlib.sha256(data.encode()).hexdigest()[:8]
-    for bad in (*RUNS, "GPT", "Gemma", *(j["id"] for j in S)):
-        if bad.lower() in data.lower():
+    page = (ROOT / "src/human_check.html").read_text(encoding="utf-8").replace("__SURUM__", ver).replace(
+        "__SORULAR__", "\n\n".join(map(html_question, sorular)))
+    for bad in (*RUNS, "GPT", "Gemma", "OpenAI", *(j["id"] for j in S)):
+        if bad.lower() in page.lower():
             raise SystemExit(f"Kimlik sızıntısı: {bad}")
     (OUT / "sonuclar").mkdir(parents=True, exist_ok=True)
     key = OUT / "ANAHTAR_gonderme.json"
@@ -157,8 +212,7 @@ def build() -> None:
         raise SystemExit("Doldurulmuş sonuç varken form değiştirilemez.")
     key.write_text(json.dumps({"surum": ver, "sorular": {n: {"id": j["id"], "category": j["category"], "sira": j["order"]}
                                                          for n, j in enumerate(S, 1)}}, indent=2, ensure_ascii=False))
-    html = (ROOT / "src/human_check.html").read_text(encoding="utf-8")
-    (OUT / "puanlama_formu.html").write_text(html.replace("__SURUM__", ver).replace("__VERI__", data.replace("</", "<\\/")), encoding="utf-8")
+    (OUT / "puanlama_formu.html").write_text(page, encoding="utf-8")
     print(f"Form {ver}: {len(S)} soru, {3 * len(S)} cevap → {OUT / 'puanlama_formu.html'}")
 
 

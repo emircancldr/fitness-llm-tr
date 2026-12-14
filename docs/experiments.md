@@ -377,3 +377,79 @@ batch üretimi ve kaybı değiştirir):
 - **Form:** `src/human_check.py build`, çevrimdışı tek HTML. Model adı, test kimliği ve hakem puanı içermez, harf sırası dengeli.
   Ölçütler hakemle aynı dört ölçüt.
 - **Önceden sabitlenen ölçüt:** genel puanda insan-hakem Spearman korelasyonu. ≥ 0,6 uyumlu, 0,4-0,6 orta, < 0,4 zayıf.
+
+## E15 · Ses sentezi: protokol ve üretim (4.4 / 6.1-6.4, 13-14 Ara)
+
+- **Sistemler:** A = `gpt-4o-mini-tts` (ses alloy, hız 1,2, duyguya göre ton cümlesi), B = ham `yazgi-tts-1`, C = aynı model + düzeltici
+  (`tts/normalize.py`: 14 kural + 264 satırlık okunuş sözlüğü). B ile C farkı düzelticinin katkısıdır.
+- **Metinler:** TTS-40 = 25 sentetik metin (zor küme: sayı, birim, İngilizce egzersiz adı, `data/tts40/`) + 15 gerçek kullanım metni (özel,
+  yayımlanmaz, kolay küme: az rakam, az İngilizce ad). İki küme ayrı raporlanır.
+- **Sızıntı önlemi:** kurallar eğitim verisinin 10.600 cümlesinde denendi, 13 tereddütlü okunuş testte geçmeyen adlarla kulakla seçildi.
+  Kurallar ve sözlük test sesleri üretilmeden önce donduruldu (`tts/frozen.json`). Her metin bir kez seslendirildi, yeniden üretim yok.
+- **yazgı ayarı:** sesler `female-01` (asıl) ve `male-04`, tempo 1.0, tohum 2026, CPU (2 iş parçacığı).
+- **Üretim (200/200 ses, ilk denemede):**
+
+  | Sistem | Ses | Toplam ses (25 + 15 metin) | Üretim/ses oranı (25 / 15) | İlk ses, ortanca | Karakter/dk (25 / 15) |
+  |---|---|---|---|---|---|
+  | A bulut | alloy | 8,73 + 5,83 dk | 0,179 / 0,176 | 0,61 / 0,59 sn (ağ dahil) | 890 / 964 |
+  | B ham | female-01 | 10,11 + 6,74 dk | 0,105 / 0,103 | 0,18 sn (ağ yok) | 768 / 834 |
+  | C düzelticili | female-01 | 10,27 + 6,76 dk | 0,104 / 0,103 | 0,18 sn | 756 / 831 |
+  | B ham | male-04 | 9,46 + 6,33 dk | 0,105 / 0,103 | 0,18 sn | 821 / 887 |
+  | C düzelticili | male-04 | 9,45 + 6,30 dk | 0,104 / 0,103 | 0,18 sn | 822 / 892 |
+
+  Yerel süreler dil modeli çalışmıyorken ölçüldü. Bulut maliyeti 40 metin için 0,315 $, dakika başı 0,0217 $ (13 Ara 2026 fiyatı).
+- **Anlaşılabilirlik ölçümü (`tts/eval_tts.py`, yazıya dökülen metinler görülmeden yazıldı):** Whisper large-v3, dil tr, sıcaklık 0, ipucu metni
+  yok. Beklenen ve duyulan metin aynı fonksiyondan geçer, kabul edilen okunuşlar (altmış iki buçuk / virgül beş, RPE harf harf / açık hâli)
+  bütün sistemlerde eşit sayılır. WER üç gruba ayrılır: Türkçe kelime, sayı ve birim, egzersiz adı. Fark için metin düzeyinde eşli
+  bootstrap (10.000 örneklem, %95 aralık). Betik testte olmayan 24 sesle denendi, test sesleri dinlenmeden önceki özeti `68173862a420`.
+- **Bilinen sınırlar:** Whisper yanlış okunan bir kalıbı anlamdan düzeltebilir ve İngilizce adlarda kendisi yanılabilir. Bu yüzden sayı ve adlar
+  ayrıca kulakla denetlenir. Düzelticinin dondurulduktan sonra görülen kusuru: "yeni bir 1RM" → "yeni bir bir tekrar maksimum".
+- **Sonuç 1, kelime hatası (14 Ara, Whisper large-v3, 200 ses, dondurulan puanlama):**
+
+  | Küme | Sistem | WER | Türkçe | Sayı/birim | Egzersiz adı | CER | Hatasız metin |
+  |---|---|---|---|---|---|---|---|
+  | Zor (25) | A bulut | %4,6 | %3,7 | %9,0 | %4,2 | %2,2 | 4 |
+  | Zor (25) | B ham, female-01 | %9,8 | %2,1 | %13,8 | %42,8 | %4,3 | 0 |
+  | Zor (25) | **C, female-01** | **%4,5** | %2,3 | %1,1 | %18,7 | %2,4 | 5 |
+  | Zor (25) | B ham, male-04 | %7,2 | %1,0 | %13,2 | %30,7 | %3,2 | 2 |
+  | Zor (25) | **C, male-04** | **%3,4** | %1,4 | %2,1 | %14,5 | %1,2 | 8 |
+  | Gerçek (15) | A bulut | %1,3 | %1,4 | %0 | %0 | %0,2 | 9 |
+  | Gerçek (15) | B / C, female-01 | %1,0 / %0,9 | %1,1 / %1,0 | %0 | %0 | %0,8 | 12 / 13 |
+  | Gerçek (15) | B / C, male-04 | %0,3 / %0,3 | %0,3 | %0 | %0 | %0,0 | 13 / 13 |
+
+  Zor kümede düzeltici hatayı yarıdan fazla azalttı: female-01 5,3 puan [2,4, 8,0], male-04 3,9 puan [2,5, 5,3]. C ile A arasında
+  anlamlı fark yok: female-01 0,2 puan [-2,5, 2,4], male-04 1,3 puan [-0,4, 3,1]. Gerçek kümede bütün sistemler %1 dolayında; male-04
+  A'dan 1,0 puan iyi [0,4, 2,0], ama A'nın 10 farkının bir kısmı Whisper'ın yazım tercihi (artırmak/arttırmak, yemeyi/yemeği).
+- **Hata türleri:** A "90 sn" kalıbını 7 metnin 4'ünde yanlış okudu ("90 sene", "sona", "sekund"). C'nin kalan hatalarının çoğu egzersiz adında
+  ve bir kısmı yalnız Whisper'ın yazımı ("diklayn" → "dikline"). Adlar için karar kulak denetiminden sonra.
+- **Sonuç 2, atlanan cümleler (`tts/skip_check.py`, protokolde yoktu, farklar okunurken eklendi):** A 40 sesin 3'ünde, female-01 80 sesin 5'inde (C'de
+  40'ın 3'ü) metnin bir parçasını okumadı; kısa pencerelerle yeniden dinletince de çıkmadı. female-01 bir metinde iki kez 6-7 sn
+  sustu. male-04: 80 sesin 0'ı. Tek tohum ve küçük örneklem, oranlar kesin değildir. Sesler yeniden üretilmedi. Ses servisine uzun sessizlik ve
+  eksik kelime denetimi konacak (6.3).
+- **Sonuç 3, kulak denetimi (`tts/ear_check.py`, 14 Ara):** rastgele 12 zor metin x 3 sistem, 153 ifade, sıra karışık, tek dinleyici (proje
+  sahibi). Boş kalan 1 işaret (C female-01, "Cable Side Bend") dinleyiciye sonradan soruldu: doğru.
+
+  | Sistem | Sayı/birim/kısaltma (27): doğru / garip / yanlış | Egzersiz adı (24): doğru / garip / yanlış |
+  |---|---|---|
+  | A bulut | 15 / 1 / 11 | 23 / 1 / 0 |
+  | C female-01 | 27 / 0 / 0 | 18 / 5 / 1 |
+  | C male-04 | 25 / 1 / 1 | 15 / 7 / 2 |
+
+  A'nın yanlışları: 1RM (4'te 4), 3x12 (2'de 2), 45 dk, 90 sn, RPE, RIR ve kcal (birer). Whisper bunların çoğunu doğru yazmıştı ("1RM",
+  "3x12"), yani WER A'nın kısaltma hatasını olduğundan az gösteriyor.
+- **Yorum sınırı:** A'ya metin ham hâliyle verildi (bugünkü kullanım böyle). Aynı düzeltici bulut sisteminin önüne de konabilir, bu yüzden sayı
+  farkı ses modelinin değil, hattın üstünlüğüdür. Sesler tanınabildiği için denetim tam kör değildir.
+- **Doğallık, tek dinleyici görüşü (14 Ara):** proje sahibi sesleri dinledikten sonra doğallıkta şöyle sıraladı: 1) yazgı female-01 (açık ara en
+  insansı), 2) yazgı male-04, 3) bulut. Puan verilmedi, sıralama serbest izlenimdir. Dinleyici sesleri kendisi seçtiği ve tanıdığı için kör
+  değildir; genel bir doğallık üstünlüğü kanıtı olarak kullanılmaz. Çok kişili dinleyici testi yapılmadı (14 Ara kararı), UTMOS ölçülmedi.
+
+## E16 · Yerel ses servisi (6.3, 14 Ara)
+
+- **Ne:** `tts/tts_server.py`, OpenAI `/v1/audio/speech` ile aynı istek biçimi (OpenAI istemcisi yalnız adres değiştirilerek çalıştı). Düzeltici +
+  yazgı + sessizlik denetimi + mp3/wav. Token desteği var, metinler günlüğe yazılmaz. 15 birim testi (sahte modelle).
+- **Sessizlik denetimi:** 2 sn'den uzun iç sessizlikte başka tohumla en çok 2 kez yeniden üretir. E15'te cümle atlayan 3 C sesinin (female-01)
+  2'sinde (tts-s09, tts-g05) sorunu ikinci denemede giderdi; sessizlik bırakmayan 2 kelimelik atlamayı (tts-s19) yakalamadı. E15 sesleri ve puanları
+  değiştirilmedi.
+- **Varsayılan ses:** female-01. Baştan seçilen asıl ses ve dinleyicinin en doğal bulduğu ses. Cümle atlama eğilimi (E15: C'de 40'ta 3) denetimle
+  azaltıldı, tamamen kapanmadı. Hiç atlamayan male-04 ikinci ses olarak kalır.
+- **Gerçek uzunlukta deneme (2.439 karakter, male-04):** 181 sn ses 20,0 sn'de hazır. Servisin belleği 1,7 GB. Dil modeli çalışmıyorken ölçüldü.

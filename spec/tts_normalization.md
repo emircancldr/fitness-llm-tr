@@ -1,7 +1,10 @@
-# TTS fitness normalizasyonu: kural listesi v1
+# TTS fitness normalizasyonu: kural listesi v2.1
 
 > `tts/normalize.py` bu belgeye göre yazılır (Adım 6.1). Her kural için birim testi (`tts/tests/`) yazılır.
-> Sürüm: v1 · 26 Kasım 2026
+> Sürüm: v2 · 13 Aralık 2026 (v1: 26 Kasım 2026)
+> v2.1 (14 Aralık 2026): tereddütlü 13 okunuş kulakla seçildi, iyelikli tamlama ekleri eklendi, kurallar ve sözlük donduruldu (`tts/frozen.json`).
+> v2 değişiklikleri (TTS-40'a bakılmadan, eğitim verisindeki 10.600 cümle taranarak): F13 ve F14 eklendi, F9 `1TM`'yi de kapsar,
+> okunuşlar kelime düzeyinde `lexicon.tsv`'de (üretici: `tts/build_lexicon.py`).
 
 ## Hat içindeki yeri
 
@@ -40,6 +43,8 @@ Doğru okuduklarına dokunmayız (çift çeviri hatası riski).
 | F10 | gün kısaltmaları | `Pzt, Çar, Cum` | okunmaz | "Pazartesi, Çarşamba, Cuma" |
 | F11 | kısaltma/akronim | `RPE 8`, `RIR 2`, `HIIT`, `BMI`, `DOMS`, `zone 2` | "re pe e", "he ı ı te", "be me ı" (İngilizce I → ı hatası) | sözlükten (aşağıda); okunuş kulakla seçilir |
 | F12 | emoji, sembol, madde işareti, markdown | `😅`, `•`, `**`, `#`, `@`, `→` | olduğu gibi kalır | silinir (`→` "sonra", `&` "ve") |
+| F13 | parantez içi veya uzun ekli yüzde, birimsiz virgüllü sayı | `(%3,9 düşüş)`, `%110'undasın`, `27,3 →` | "%üç,dokuz", "%yüz onundasın" | "yüzde üç virgül dokuz", "yüzde yüz onundasın" |
+| F14 | ağırlık × tekrar | `65 kg x 9` | "kgxdokuz" | "altmış beş kilogramla dokuz tekrar" |
 
 **Sıra önemli:** F7 → F1/F2 → F9 → F3/F4 → F5 → F6 → F8 → F10 → F12. (Örn. `3x62.5` önce set kalıbı
 olarak yakalanmamalı; F1 yalnız `x`'in iki yanında tam sayı varsa çalışır.)
@@ -50,16 +55,19 @@ olarak yakalanmamalı; F1 yalnız `x`'in iki yanında tam sayı varsa çalışı
   press 60, barbell 49, cable 44, machine 42, curl 42, squat 30...). Kelime sözlüğü tüm kataloğu kapsar.
 - **İfade düzeyi istisnalar:** kelime kelime okununca bozulanlar (ör. `push-up` → "puş ap", `pull-up`,
   `t-bar`, `good morning`, `farmer's walk`).
-- **Akronimler (F11):** her biri için 2 aday okunuş, Adım 6.2'de kulakla seçilir:
+- **Akronimler (F11):** 14 Aralık'ta kulakla seçildi (`tts/lexicon_check.py`):
 
-| Akronim | Aday 1 (Türkçe harf / açılım) | Aday 2 (spor salonu dili) |
+| Yazılı | Seçilen okunuş | Dinlenen öteki adaylar |
 |---|---|---|
-| RPE | "zorlanma derecesi" | "ar pi i" |
-| RIR | "yedekte kalan tekrar" | "ar ay ar" |
-| HIIT | "yüksek yoğunluklu aralıklı antrenman" | "hiit" |
+| RPE | "zorlanma derecesi" | "ar pi i", "re pe e" |
+| RIR | "ar ay ar" | "re i re" |
+| HIIT | "hiit" | "hit" |
 | BMI | "beden kitle indeksi" | "bi em ay" |
 | DOMS | "gecikmeli kas ağrısı" | "doms" |
-| zone 2 | "zon iki" | "bölge iki" |
+| zone | "bölge" ("bölge iki") | "zon" |
+
+  Aynı gün seçilen kelimeler: row "rov", machine "meşin", calf "kalf", curl "körl", triceps "triseps", squat "skuat", lunge "lanc".
+  Türkçe ek, seçilen okunuşa uydurulur: `RPE'yi` → "zorlanma derecesini", `BMI'n` → "beden kitle indeksin", `RDL'yi` → "ar di eli".
 
 - Format: `yazılı<TAB>okunuş<TAB>tür(word|phrase|acronym)<TAB>kaynak(evren|manual)`.
 - Taslak EVREN ile üretilir (Adım 3.7, 30 Kas'tan önce), TTS-40'ta geçenler kulakla düzeltilir (Adım 6.2).
@@ -67,7 +75,8 @@ olarak yakalanmamalı; F1 yalnız `x`'in iki yanında tam sayı varsa çalışı
 
 ## Hız
 
-Üretimde `speed: 1.2`. yazgı'da hız parametresi yok → `ffmpeg -filter:a atempo=1.2` (perdeyi korur).
+Tempo 1.0 (14 Aralık'ta kulakla seçildi; 1,2 kat hızlı hâli de dinlendi). Bulut sistemi kendi uygulama ayarında kalır (`speed: 1.2`).
+Tempo değiştirmek gerekirse: yazgı'da hız parametresi yok, `ffmpeg -filter:a atempo=...` perdeyi korur.
 
 ## Birim testi örnekleri (`tts/tests/test_normalize.py`)
 

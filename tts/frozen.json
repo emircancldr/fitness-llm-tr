@@ -1,0 +1,10 @@
+{
+ "tarih": "2026-12-14",
+ "not": "Okunuşlar kulakla seçildi, kurallar eğitim verisiyle denendi. TTS-40 sesleri üretilmeden önce donduruldu; synth_local.py özet tutmazsa çalışmaz.",
+ "ses": {"asil": "female-01", "ikinci": "male-04"},
+ "tempo": 1.0,
+ "sha256": {
+  "lexicon.tsv": "594869bb4b30deba3603d98413f6de6cdd66612125bfce0f54c0ac2571596db1",
+  "normalize.py": "22ed549193944b7731a75cea088348ffc8a3b99fc205134c8ff43a33859b4709"
+ }
+}

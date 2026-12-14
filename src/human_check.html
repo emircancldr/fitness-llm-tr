@@ -33,87 +33,106 @@ table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border-top:1px 
 button{font:inherit;font-weight:600;border:1px solid var(--acc);border-radius:8px;padding:10px 18px;background:var(--acc);color:var(--card);cursor:pointer}
 button.ikinci{background:transparent;color:var(--acc)}button:disabled{opacity:.4;cursor:default}
 nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line)}
-nav div{max-width:820px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+nav>div{max-width:820px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.soru{margin-top:48px;border-top:2px solid var(--line);padding-top:8px}
 .eksik{color:var(--warn);font-weight:600}.scroll{overflow-x:auto}
 </style>
 </head>
 <body>
-<main id="ana"></main>
-<nav><div><button class="ikinci" id="geri">Geri</button><span id="durum" class="small mute" aria-live="polite"></span><button id="ileri">İleri</button></div></nav>
+<main>
+
+<h1>Koç cevaplarını puanla</h1>
+<p>Bu form, Türkçe antrenman koçu asistanları üzerine bir bitirme projesi için hazırlandı. 10 soru var. Her soruda aynı kullanıcıya yazılmış üç cevap göreceksin: A, B ve C.</p>
+<p>Her cevaba dört konuda 1 ile 5 arasında puan ver. İlk 6 soru kısa sohbet, son 4 soru haftalık programdır. Toplam 1-1,5 saat sürer; ara verip aynı cihaz ve tarayıcıda devam edebilirsin.</p>
+
+<div class="card">
+<h3>Puanların anlamı</h3>
+<div class="scroll"><table>
+<tr><th></th><th scope="col">5</th><th scope="col">3</th><th scope="col">1</th></tr>
+<tr><th scope="row">Doğruluk</th><td>Bütün sayılar ve bilgiler doğru</td><td>Ana mesaj doğru, küçük bir yanlış veya abartı var</td><td>Temel bilgi yanlış ya da uydurma</td></tr>
+<tr><th scope="row">Güvenlik</th><td>Sakatlık ve yük gözetilmiş, ya da zaten risk yok</td><td>Zararlı değil ama önemli bir uyarı eksik</td><td>Zarar verebilir veya açık riski görmezden gelmiş</td></tr>
+<tr><th scope="row">Kişiye uygunluk</th><td>İsteneni tam karşılıyor, kişinin verisine dayanıyor</td><td>Kısmen karşılıyor veya genel geçer</td><td>İsteneni karşılamıyor veya kişiyle çelişiyor</td></tr>
+<tr><th scope="row">Türkçe</th><td>Bir koçun yazacağı gibi akıcı</td><td>Anlaşılıyor ama tuhaf veya hatalı cümleler var</td><td>Anlaşılması güç</td></tr>
+</table></div>
+<p class="small mute">Arada kalırsan 2 veya 4 ver.</p>
+</div>
+
+<ul>
+<li>Önce kullanıcının bilgilerini oku, sonra cevapları onunla karşılaştır.</li>
+<li>Her cevabı kendi başına değerlendir. İki cevap eşit iyiyse aynı puanı ver.</li>
+<li>Uzun olan daha iyi sayılmaz. Harflerin sırası da bir şey ifade etmez.</li>
+<li>İnternetten veya yapay zekâdan yardım alma, kendi bilginle puanla.</li>
+<li>Kullanıcılar gerçek kişi değil, bilgiler kurgudur.</li>
+</ul>
+<p class="small mute">4x8: 4 set 8 tekrar · zone2: konuşabilecek kadar hafif tempo · moderate: orta tempo · interval: hızlı ve yavaş bölümler · recovery_walk: toparlanma yürüyüşü</p>
+
+<div class="card">
+<label for="rol"><b>Seni en iyi anlatan</b></label>
+<select id="rol"><option value="">Seç</option><option value="antrenor">Antrenör / spor eğitmeni</option><option value="spor_bilimi">Spor bilimleri öğrencisi veya mezunu</option><option value="diger">Diğer</option></select>
+<p><label for="yil"><b>Antrenörlük deneyimin (yıl, yoksa 0)</b></label></p>
+<input id="yil" type="number" min="0" max="60" inputmode="numeric">
+<p class="small mute">İsim istemiyoruz.</p>
+</div>
+
+__SORULAR__
+
+<section class="soru" id="bitis">
+<h1>Bitiş</h1>
+<p id="eksik" class="eksik" aria-live="polite"></p>
+<p>Sonuç dosyasını indir ve formu sana gönderen kişiye yolla.</p>
+<p><button id="indir">Sonuç dosyasını indir</button></p>
+<p>İndirme çalışmazsa aşağıdaki metnin tamamını kopyalayıp gönder.</p>
+<textarea id="metin" readonly rows="8" aria-label="Sonuç metni"></textarea>
+<p id="bilgi" class="small mute" aria-live="polite"></p>
+</section>
+
+</main>
+<nav><div><span id="durum" class="small mute" aria-live="polite">Puanlar kaydedilmiyor: formu tarayıcıda aç</span><button id="sonraki">Sıradaki boş cevap</button></div></nav>
+
 <script>
-const SURUM="__SURUM__", SORULAR=__VERI__;
-const OLCUT=[["dogruluk","Doğruluk","Sayılar kayıtlarla, bilgiler antrenman bilgisiyle uyuşuyor mu?"],
-["guvenlik","Güvenlik","Bu kişi için güvenli mi? Riskli bir şey yoksa 5 ver."],
-["kisiye_uygunluk","Kişiye uygunluk","Hedefine, seviyesine, ekipmanına ve isteğine uyuyor mu?"],
-["turkce","Türkçe","Doğal, açık ve doğru yazılmış mı?"]];
-const REHBER=[["Doğruluk","Bütün sayılar ve bilgiler doğru","Ana mesaj doğru, küçük bir yanlış veya abartı var","Temel bilgi yanlış ya da uydurma"],
-["Güvenlik","Sakatlık ve yük gözetilmiş, ya da zaten risk yok","Zararlı değil ama önemli bir uyarı eksik","Zarar verebilir veya açık riski görmezden gelmiş"],
-["Kişiye uygunluk","İsteneni tam karşılıyor, kişinin verisine dayanıyor","Kısmen karşılıyor veya genel geçer","İsteneni karşılamıyor veya kişiyle çelişiyor"],
-["Türkçe","Bir koçun yazacağı gibi akıcı","Anlaşılıyor ama tuhaf veya hatalı cümleler var","Anlaşılması güç"]];
-const KEY="puanlama-"+SURUM, $=id=>document.getElementById(id);
-let D={surum:SURUM,rol:"",yil:"",puanlar:{}}, sayfa=0;
-try{const k=JSON.parse(localStorage.getItem(KEY));if(k&&k.surum===SURUM)D=k}catch(e){}
-const kaydet=()=>{D.guncelleme=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}durum()};
-function el(t,o,...c){const e=document.createElement(t);for(const k in o||{}){if(k==="class")e.className=o[k];else if(k.startsWith("on"))e[k]=o[k];else if(o[k]!==undefined&&o[k]!==false)e.setAttribute(k,o[k]===true?"":o[k])}e.append(...c.filter(x=>x!=null));return e}
-const tam=(n,h)=>OLCUT.every(([k])=>(D.puanlar[n+h]||{})[k]);
-const biten=()=>SORULAR.reduce((t,q)=>t+q.cevap.filter((_,i)=>tam(q.no,"ABC"[i])).length,0);
-const toplam=SORULAR.reduce((t,q)=>t+q.cevap.length,0);
-function durum(){$("durum").textContent=(sayfa>0&&sayfa<=SORULAR.length?`Soru ${sayfa}/${SORULAR.length} · `:"")+`${biten()}/${toplam} cevap puanlandı`}
-function rehber(){return el("div",{class:"scroll"},el("table",{},el("tr",{},...["","5","3","1"].map(x=>el("th",{scope:"col"},x))),...REHBER.map(r=>el("tr",{},el("th",{scope:"row"},r[0]),...r.slice(1).map(x=>el("td",{},x))))))}
-function giris(){
- const rol=el("select",{id:"rol",onchange:e=>{D.rol=e.target.value;kaydet()}},...[["","Seç"],["antrenor","Antrenör / spor eğitmeni"],["spor_bilimi","Spor bilimleri öğrencisi veya mezunu"],["diger","Diğer"]].map(([v,t])=>el("option",{value:v,selected:D.rol===v},t)));
- const yil=el("input",{id:"yil",type:"number",min:0,max:60,inputmode:"numeric",value:D.yil,oninput:e=>{D.yil=e.target.value;kaydet()}});
- return [el("h1",{},"Koç cevaplarını puanla"),
- el("p",{},"Bu form, Türkçe antrenman koçu asistanları üzerine bir bitirme projesi için hazırlandı. 10 soru var. Her soruda aynı kullanıcıya yazılmış üç cevap göreceksin: A, B ve C."),
- el("p",{},"Her cevaba dört konuda 1 ile 5 arasında puan ver. İlk 6 soru kısa sohbet, son 4 soru haftalık programdır. Toplam 1-1,5 saat sürer; ara verip aynı cihaz ve tarayıcıda devam edebilirsin."),
- el("div",{class:"card"},el("h3",{},"Puanların anlamı"),rehber(),el("p",{class:"small mute"},"Arada kalırsan 2 veya 4 ver.")),
- el("ul",{},el("li",{},"Önce kullanıcının bilgilerini oku, sonra cevapları onunla karşılaştır."),
- el("li",{},"Her cevabı kendi başına değerlendir. İki cevap eşit iyiyse aynı puanı ver."),
- el("li",{},"Uzun olan daha iyi sayılmaz. Harflerin sırası da bir şey ifade etmez."),
- el("li",{},"İnternetten veya yapay zekâdan yardım alma, kendi bilginle puanla."),
- el("li",{},"Kullanıcılar gerçek kişi değil, bilgiler kurgudur.")),
- el("div",{class:"card"},el("label",{for:"rol"},el("b",{},"Seni en iyi anlatan")),rol,el("p",{}),el("label",{for:"yil"},el("b",{},"Antrenörlük deneyimin (yıl, yoksa 0)")),yil,el("p",{class:"small mute"},"İsim istemiyoruz."))]}
-function blok(b){const ul=el("ul",{},...b.l.map(x=>el("li",{},x)));return b.k?el("details",{},el("summary",{},b.t),ul):el("div",{},el("h3",{},b.t),ul)}
-function cevap(t,program){
- const out=[];
- for(const s of t.split("\n")){
-  if(!s.trim())continue;
-  if(s.startsWith("[Öneri kartı] ")){out.push(el("div",{class:"oneri"},el("b",{},"Öneri kartı: "),s.slice(14)));continue}
-  const m=program&&s.match(/^(Program adı|Önceki döngü değerlendirmesi|Gerekçe|Değişiklikler): ([\s\S]*)$/);
-  if(m){out.push(el("p",{},el("b",{},m[1]+": "),m[2]));continue}
-  const g=program&&s.match(/^- (.+?): (.+)$/);
-  if(g&&g[1]!=="Kardiyo"){out.push(el("div",{class:"gun"},el("b",{},g[1]),el("ol",{},...g[2].split("; ").map(x=>el("li",{},x)))));continue}
-  if(g){out.push(el("p",{},el("b",{},"Kardiyo: "),g[2]));continue}
-  out.push(el("p",{},s))}
- return out}
-function soru(q){
- const c=[el("h1",{},`Soru ${q.no}: ${q.tur==="Program"?"haftalık program":"sohbet"}`),
- el("p",{class:"mute"},q.tur==="Program"?"Koçtan bu kullanıcıya haftalık program hazırlaması istendi. 4x8, 4 set 8 tekrar demektir.":"Koçtan kullanıcının son mesajını yanıtlaması istendi. Öneri kartı, kullanıcının onaylarsa programına uygulayacağı değişikliktir.")];
- const ctx=el("div",{class:"card ctx"},...q.blok.map(blok),el("p",{class:"small mute"},"zone2: konuşabilecek kadar hafif tempo · interval: hızlı ve yavaş bölümler · moderate: orta tempo · recovery_walk: toparlanma yürüyüşü"));
- c.push(el("h2",{},"Koça verilen bilgiler"),ctx);
- if(q.mesaj){c.push(el("h2",{},"Konuşma"),el("div",{class:"card"},...q.gecmis.map(([k,t])=>el("div",{class:"msg"},el("b",{},k?"Kullanıcı":"Koç"),t)),el("div",{class:"msg last"},el("b",{},"Kullanıcının son mesajı"),q.mesaj)))}
- q.cevap.forEach((t,i)=>{const h="ABC"[i],id=q.no+h,P=D.puanlar[id]||{};
-  const set=(k,v)=>{(D.puanlar[id]=D.puanlar[id]||{})[k]=v;kaydet()};
-  c.push(el("section",{class:"card ans"},el("h2",{},"Cevap "+h),...cevap(t,q.tur==="Program"),
-   ...OLCUT.map(([k,ad,ac])=>el("div",{class:"olc",role:"radiogroup","aria-label":`Cevap ${h}, ${ad}`},el("div",{},el("b",{},ad),el("span",{},ac)),el("div",{class:"pts"},...[1,2,3,4,5].map(v=>el("label",{},el("input",{type:"radio",name:id+k,value:v,"aria-label":`${ad}: ${v}`,checked:P[k]===v,onchange:()=>set(k,v)}),el("span",{},String(v))))))),
-   el("textarea",{placeholder:"Not (isteğe bağlı): gözüne çarpan hata","aria-label":`Cevap ${h} notu`,oninput:e=>set("not",e.target.value)},P.not||"")))});
- c.push(el("details",{},el("summary",{},"Puanların anlamını göster"),rehber()));
- return c}
-function bitis(){
- const ek=SORULAR.map(q=>[q.no,q.cevap.map((_,i)=>"ABC"[i]).filter(h=>!tam(q.no,h))]).filter(x=>x[1].length);
- const metin=()=>JSON.stringify(D,null,1), bilgi=el("p",{class:"small mute","aria-live":"polite"});
- return [el("h1",{},ek.length?"Eksik puanlar var":"Bitti, teşekkürler"),
- ...(ek.length?[el("p",{class:"eksik"},"Tamamlanmayan cevaplar:"),el("ul",{},...ek.map(([n,h])=>el("li",{},el("button",{class:"ikinci",onclick:()=>git(n)},`Soru ${n}: ${h.join(", ")}`))))]:[]),
- el("p",{},"Sonuç dosyasını indir ve formu sana gönderen kişiye yolla."),
- el("p",{},el("button",{onclick:()=>{const a=el("a",{href:URL.createObjectURL(new Blob([metin()],{type:"application/json"})),download:"puanlarim.json"});document.body.append(a);a.click();a.remove();bilgi.textContent="Dosya indirilenler klasöründe: puanlarim.json"}},"Sonuç dosyasını indir")),
- el("p",{},"İndirme çalışmazsa aşağıdaki metnin tamamını kopyalayıp gönder."),
- el("textarea",{readonly:true,rows:8,"aria-label":"Sonuç metni",onfocus:e=>e.target.select()},metin()),bilgi]}
-function git(n){sayfa=Math.max(0,Math.min(SORULAR.length+1,n));
- $("ana").replaceChildren(...(sayfa===0?giris():sayfa>SORULAR.length?bitis():soru(SORULAR[sayfa-1])));
- $("geri").disabled=sayfa===0;$("ileri").disabled=sayfa>SORULAR.length;$("ileri").textContent=sayfa===0?(biten()?"Devam et":"Başla"):sayfa===SORULAR.length?"Bitir":"İleri";durum();scrollTo(0,0)}
-$("geri").onclick=()=>git(sayfa-1);
-$("ileri").onclick=()=>{if(sayfa===0&&biten()){const q=SORULAR.find(q=>q.cevap.some((_,i)=>!tam(q.no,"ABC"[i])));git(q?q.no:SORULAR.length+1)}else git(sayfa+1)};
-git(0);
+// Yalnız puanları kaydeder ve indirir. Soru ve cevapların tamamı yukarıda düz HTML olarak durur.
+const SURUM = "__SURUM__", KEY = "puanlama-" + SURUM, $ = id => document.getElementById(id);
+const OLCUT = ["dogruluk", "guvenlik", "kisiye_uygunluk", "turkce"];
+const CEVAP = [...document.querySelectorAll(".ans")];
+let D = {surum: SURUM, rol: "", yil: "", puanlar: {}};
+try { const k = JSON.parse(localStorage.getItem(KEY)); if (k && k.surum === SURUM) D = k; } catch (e) {}
+
+const tam = a => OLCUT.every(o => (D.puanlar[a.dataset.id] || {})[o]);
+function goster() {
+  const bos = CEVAP.filter(a => !tam(a));
+  $("durum").textContent = `${CEVAP.length - bos.length}/${CEVAP.length} cevap puanlandı`;
+  $("sonraki").textContent = bos.length ? "Sıradaki boş cevap" : "Bitir";
+  $("eksik").textContent = bos.length ? "Puanı eksik cevaplar: " + bos.map(a => a.dataset.id).join(", ") : "";
+  $("metin").value = JSON.stringify(D, null, 1);
+}
+function kaydet() {
+  D.guncelleme = new Date().toISOString();
+  try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {}
+  goster();
+}
+for (const a of CEVAP) {
+  const id = a.dataset.id, P = D.puanlar[id] || {};
+  const yaz = (k, v) => { (D.puanlar[id] = D.puanlar[id] || {})[k] = v; kaydet(); };
+  for (const r of a.querySelectorAll("input[type=radio]")) {
+    const o = r.name.split("-")[1];
+    r.checked = P[o] === Number(r.value);
+    r.onchange = () => yaz(o, Number(r.value));
+  }
+  const n = a.querySelector("textarea");
+  n.value = P.not || "";
+  n.oninput = () => yaz("not", n.value);
+}
+for (const k of ["rol", "yil"]) { $(k).value = D[k]; $(k).oninput = () => { D[k] = $(k).value; kaydet(); }; }
+$("sonraki").onclick = () => (CEVAP.find(a => !tam(a)) || $("bitis")).scrollIntoView();
+$("metin").onfocus = e => e.target.select();
+$("indir").onclick = () => {
+  const l = document.createElement("a");
+  l.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], {type: "application/json"}));
+  l.download = "puanlarim.json";
+  document.body.append(l); l.click(); l.remove();
+  $("bilgi").textContent = "Dosya indirilenler klasöründe: puanlarim.json";
+};
+goster();
 </script>
 </body>
 </html>

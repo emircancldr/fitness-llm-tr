@@ -1,0 +1,265 @@
+yazili	okunus	tur	kaynak
+ab	ab	name_word	draft
+abduction	abdüksiyon	name_word	draft
+adduction	addüksiyon	name_word	manual
+alternate	alternet	name_word	draft
+alternating	alterneting	name_word	draft
+and	end	name_word	draft
+apart	apart	name_word	draft
+arm	arm	name_word	manual
+arnold	arnold	name_word	draft
+around	ıraund	name_word	manual
+assisted	asistıd	name_word	draft
+back	bek	name_word	draft
+balance	balans	name_word	draft
+band	bend	name_word	draft
+barbell	barbel	word	draft
+bars	bars	name_word	manual
+bayesian	bayziyın	word	draft
+behind	bihaynd	name_word	draft
+belt	belt	name_word	draft
+bench	benç	word	draft
+bend	bend	name_word	draft
+bent	bent	word	manual
+bicep	bisep	word	manual
+bicycle	baysikıl	word	draft
+board	bord	name_word	draft
+body	badi	name_word	draft
+bodyweight	badiveyt	word	draft
+box	boks	name_word	draft
+bradford	bradford	name_word	draft
+bridge	bric	word	draft
+bug	bag	name_word	draft
+bulgarian	bulgeriyın	name_word	draft
+cable	keybıl	word	draft
+calf	kalf	word	draft
+captain's	kaptıns	name_word	draft
+chair	çer	name_word	draft
+chest	çest	word	draft
+chin	çin	word	draft
+clap	klap	name_word	draft
+clean	klin	word	draft
+close	klouz	name_word	draft
+concentration	konsantreyşın	word	manual
+cossack	kosak	word	draft
+cross	kros	name_word	draft
+crossover	krosovır	word	draft
+crunch	kranç	word	draft
+cuban	kuban	name_word	draft
+curl	körl	word	draft
+curls	körls	word	manual
+curtsy	körtsi	word	draft
+dead	ded	name_word	draft
+deadlift	dedlift	word	draft
+deck	dek	name_word	draft
+decline	diklayn	word	draft
+deficit	defisit	word	draft
+delt	delt	word	manual
+dip	dip	name_word	draft
+donkey	donki	word	draft
+double	dabıl	name_word	draft
+drag	drag	name_word	draft
+dragon	dregın	name_word	draft
+dumbbell	dambıl	word	draft
+extension	ekstenşın	word	manual
+external	eksternal	name_word	draft
+face	feys	name_word	draft
+farmer's	farmırs	name_word	draft
+finger	fingır	name_word	draft
+fire	fayır	name_word	draft
+flag	flag	name_word	draft
+flat	flet	name_word	draft
+floor	flor	name_word	draft
+flutter	flatır	word	draft
+fly	flay	word	manual
+frog	frog	name_word	draft
+front	front	name_word	manual
+get	get	name_word	draft
+glute	glut	word	draft
+goblet	goblet	word	draft
+good	gud	name_word	draft
+grip	grip	word	manual
+gripper	gripır	name_word	draft
+hack	hak	word	draft
+ham	hem	name_word	draft
+hammer	hemır	name_word	draft
+hamstring	hemstring	word	draft
+hands	hendz	name_word	manual
+handstand	hendstand	word	draft
+hang	heng	name_word	draft
+hanging	henging	name_word	draft
+heel	hil	name_word	draft
+high	hay	name_word	draft
+hip	hip	name_word	draft
+horizontal	horizontıl	name_word	draft
+hydrant	haydrant	word	draft
+hyperextension	hayperekstenşın	word	manual
+in	in	name_word	draft
+incline	inklayn	word	draft
+internal	internal	name_word	draft
+jackknife	ceknayf	word	draft
+jammer	cemır	word	manual
+jefferson	ceferson	name_word	draft
+jerk	cörk	word	draft
+jump	camp	name_word	draft
+kettlebell	ketılbel	word	manual
+kick	kik	name_word	manual
+kickback	kikbek	word	draft
+kicks	kiks	name_word	manual
+knee	ni	name_word	draft
+kneeling	niling	word	manual
+landmine	landmayn	word	draft
+lat	lat	word	draft
+lateral	lateral	name_word	draft
+leg	leg	name_word	manual
+legged	legıd	word	manual
+low	lov	name_word	draft
+lunge	lanc	word	draft
+lying	laying	word	manual
+machine	meşin	word	manual
+monster	monstır	name_word	draft
+morning	morning	name_word	manual
+muscle	masıl	word	draft
+narrow	nerov	word	draft
+neck	nek	name_word	draft
+neutral	nötral	name_word	draft
+nordic	nordik	name_word	draft
+oblique	oblik	word	draft
+one	van	name_word	manual
+over	ovır	name_word	draft
+overhead	ovırhed	word	manual
+pallof	palof	name_word	draft
+parallel	paralel	name_word	draft
+pec	pek	name_word	draft
+pendlay	pendley	name_word	manual
+pendulum	pendulum	name_word	draft
+pin	pin	name_word	draft
+pistol	pistol	name_word	draft
+plank	plank	word	draft
+power	pavır	name_word	draft
+preacher	priçır	word	draft
+press	pres	word	draft
+pronation	pronasyon	name_word	draft
+prone	pron	word	manual
+pull	pul	word	draft
+pulldown	puldaun	word	draft
+pulley	puli	word	draft
+pullover	pulovır	word	draft
+push	puş	word	draft
+pushdown	puşdaun	word	draft
+rack	rak	name_word	draft
+raise	reyz	word	draft
+rear	riır	name_word	manual
+renegade	renigeyd	word	draft
+reverse	rivörs	word	manual
+roller	rolır	name_word	draft
+rollout	rolaut	word	draft
+romanian	romeynın	name_word	draft
+rope	rop	word	draft
+rotation	rotasyon	name_word	draft
+row	rov	word	manual
+russian	raşın	name_word	draft
+saw	so	name_word	draft
+scaption	skepşın	word	manual
+seal	sil	name_word	draft
+seated	sitıd	word	manual
+see	si	name_word	draft
+shotgun	şotgan	word	draft
+shoulder	şoldır	word	draft
+shrug	şrag	word	draft
+side	sayd	name_word	draft
+single	singıl	name_word	draft
+sissy	sisi	word	draft
+sit	sit	word	draft
+smith	smit	word	manual
+snatch	sneç	word	manual
+spider	spaydır	name_word	draft
+split	split	name_word	draft
+squat	skuat	word	draft
+stance	stens	name_word	draft
+standing	stending	word	draft
+step	step	name_word	draft
+stiff	stif	word	draft
+straight	streyt	word	draft
+sumo	sumo	name_word	draft
+superman	supermen	word	draft
+supination	supinasyon	name_word	draft
+supine	supayn	word	draft
+swing	sving	word	draft
+t	ti	name_word	draft
+tate	teyt	name_word	draft
+the	dı	name_word	draft
+through	tru	name_word	draft
+thrust	trast	word	draft
+thruster	trastır	word	draft
+tibialis	tibialis	name_word	draft
+to	tu	name_word	draft
+touchers	tauçırs	word	draft
+trap	trap	name_word	draft
+tricep	trisep	word	manual
+triceps	triseps	word	manual
+turkish	törkiş	name_word	draft
+twist	tvist	name_word	draft
+two	tu	name_word	draft
+underhand	andırhand	word	draft
+up	ap	name_word	manual
+upright	aprayt	word	draft
+ups	aps	name_word	manual
+v	vi	name_word	draft
+walk	vok	word	draft
+walking	voking	name_word	draft
+weighted	veytid	name_word	draft
+wheel	vil	word	draft
+wide	vayd	name_word	draft
+windmill	vindmil	word	draft
+with	vit	name_word	draft
+woodchop	vudçop	word	draft
+world	vörld	name_word	draft
+wrist	rist	word	draft
+z	zi	name_word	draft
+zercher	zörçır	name_word	draft
+zottman	zotmın	name_word	draft
+biceps	biseps	word	manual
+flyes	flayz	word	manual
+flye	flay	word	manual
+crunches	krançıs	word	manual
+dumbbells	dambılz	word	manual
+bar	bar	name_word	manual
+quad	kuad	word	manual
+quads	kuads	word	manual
+quadriceps	kuadriseps	word	manual
+core	kor	word	manual
+whey	vey	word	manual
+workout	vörkaut	word	manual
+jm press	cey em pres	phrase	manual
+skull crusher	skal kraşır	phrase	manual
+skullcrusher	skal kraşır	phrase	manual
+t-bar	ti bar	phrase	manual
+ez-bar	izi bar	phrase	manual
+warm up	vorm ap	phrase	manual
+cool down	kul daun	phrase	manual
+drop set	drop set	phrase	manual
+jumping jack	camping cek	phrase	manual
+full body	ful badi	phrase	manual
+superset	süperset	phrase	manual
+zone	bölge	phrase	manual
+good morning	gud morning	phrase	manual
+dead bug	ded bag	phrase	manual
+dragon flag	dregın flag	phrase	manual
+russian twist	raşın tvist	phrase	manual
+v up	vi ap	phrase	manual
+hip abduction	hip abdüksiyon	phrase	manual
+band good morning	bend gud morning	phrase	manual
+hip adduction	hip addüksiyon	phrase	manual
+split jump	split camp	phrase	manual
+step up	step ap	phrase	manual
+band external rotation	bend eksternal rotasyon	phrase	manual
+band internal rotation	bend internal rotasyon	phrase	manual
+turkish get up	törkiş get ap	phrase	manual
+assisted dip	asistıd dip	phrase	manual
+RPE	zorlanma derecesi	acronym	manual
+RIR	ar ay ar	acronym	manual
+HIIT	hiit	acronym	manual
+BMI	beden kitle indeksi	acronym	manual
+DOMS	gecikmeli kas ağrısı	acronym	manual
+RDL	ar di el	acronym	manual
