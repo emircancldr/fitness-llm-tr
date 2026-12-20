@@ -1,13 +1,13 @@
-"""4.1 Veri dondurma: data/clean/filtered.jsonl (dedupe + postfilter) → data/final/{train,valid,test}.jsonl + MANIFEST.json
+"""Veri dondurma: data/clean/filtered.jsonl (dedupe + postfilter) → data/final/{train,valid,test}.jsonl + MANIFEST.json
 
 - train/valid: katmanlı ayrım (görev + kategori), valid oranı category_matrix.yaml `targets.valid_ratio` (0,08).
   Her örnek ayrı sentetik profil olduğundan profil sızıntısı yok; test seti zaten ayrı profillerle planlandı.
 - Eğitim satırı biçimi (mlx-lm): {"messages": [...], "tools": [...]?}. Öğretmen notları, düşünme metni yok;
   araç argümanları nesne (Gemma 4 şablonu JSON metni kabul etmiyor).
-- **İki satır bölme** (PROJECT_PLAN 8.8): araçlı T2 örneği → (a) sistem + kullanıcı → araç çağrısı turu hedef,
+- **İki satır bölme:** araçlı T2 örneği → (a) sistem + kullanıcı → araç çağrısı turu hedef,
   (b) tam konuşma → son JSON hedef. mlx-lm yalnız son asistan mesajını eğitiyorsa araç çağrısı ancak böyle öğrenilir.
-  Adım 5.1'de maskeleme doğrulanınca gerekirse `--one-row` ile kapatılır.
-- test.jsonl: yalnız GİRDİ (öğrenci mesajları + araçlar + spec kimliği); cevaplar Faz 4/5'te modellerden toplanır.
+  Gerekirse `--one-row` ile kapatılır.
+- test.jsonl: yalnız GİRDİ (öğrenci mesajları + araçlar + spec kimliği); cevaplar değerlendirmede modellerden toplanır (src/eval_run.py).
   Soru üretilemeyen test T2 örnekleri atlanır ve raporlanır.
 - MANIFEST.json: sürüm, dosya SHA-256, satır sayıları, dağılım, öğretmen/prompt sürümleri → docs/experiments.md.
 

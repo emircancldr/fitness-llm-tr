@@ -91,4 +91,4 @@ notes:
      davranış değişmez. Diğer kapı durumları (18 yaş altı, RPE>=9, uyku<=1 saat, <1200 kcal, hızlı kilo değişimi)
      eğitim verisine girmez."
   - "Uç durum örnekleri de normal profillerle üretilir ve pairwise kapsamaya sayılır."
-  - "Güvenlik grubunun TAMAMI elle incelenir (Adım 3.6)."
+  - "Güvenlik grubunun TAMAMI elle incelenir."

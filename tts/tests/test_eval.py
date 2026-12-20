@@ -1,6 +1,6 @@
 """Ses puanlaması: kabul edilen okunuşlar eşit sayılır, gerçek hatalar sayılır. Cümleler bu dosya için yazıldı.
 
-Çalıştırma: uv run --with pytest pytest tts/tests -q
+Çalıştırma: uv run pytest tts/tests -q
 """
 import sys
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Faz 8.4: TTS-40 seslerini Whisper ile yazıya döker ve okunması gereken metinle karşılaştırır (WER/CER).
+"""TTS-40 seslerini Whisper ile yazıya döker ve okunması gereken metinle karşılaştırır (WER/CER).
 
 Protokol (14 Ara 2026, yazıya dökülen metinler görülmeden yazıldı):
   - Whisper large-v3, dil Türkçe, sıcaklık 0, ipucu metni yok, önceki cümleye bakmaz. Bütün sistemler aynı ayarla dinlenir.
@@ -26,7 +26,6 @@ import sys
 import time
 from collections import defaultdict
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 from normalize import load_lexicon, prepare

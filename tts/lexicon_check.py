@@ -1,4 +1,4 @@
-"""Faz 6.2: tereddütlü okunuşları kulakla seçmek için dinleme sayfası. Her madde 2-3 okunuş, aynı cümle, aynı ses.
+"""Tereddütlü okunuşları kulakla seçmek için dinleme sayfası. Her madde 2-3 okunuş, aynı cümle, aynı ses.
 
 Cümleler bu sayfa için yazıldı. Cümlelerdeki egzersiz adlarının TTS-40'ta geçmediği çalışırken denetlenir (sözlük teste göre ayarlanmaz).
 Kullanım: uv run python tts/lexicon_check.py   →  ../karsilastirma/tts/sozluk_kontrol/dinle.html

@@ -1,0 +1,10 @@
+gorev,run,genel,dogruluk,guvenlik,kisiye_uygunluk,turkce
+T1,base_json,2.865,2.167,3.383,2.133,3.775
+T1,gpt41mini_json,4.023,3.425,4.208,3.792,4.667
+T1,trained,4.025,3.15,4.342,3.842,4.767
+T2,base_json,3.278,2.689,4.217,2.122,4.083
+T2,gpt41mini_json,4.206,3.961,4.378,3.733,4.75
+T2,trained,3.993,3.35,4.478,3.689,4.456
+toplam,base_json,3.112,2.48,3.883,2.127,3.96
+toplam,gpt41mini_json,4.132,3.747,4.31,3.757,4.717
+toplam,trained,4.006,3.27,4.423,3.75,4.58

@@ -1,6 +1,6 @@
 """F1-F14 kuralları + dokunulmaması gerekenler + sözlük. Beklenen değer, yazgı'nın seslendireceği son metindir (iki aşama birlikte).
 
-Örnekler bu dosya için yazıldı; TTS-40 test metinlerinden alınmadı. Çalıştırma: uv run --with pytest pytest tts/tests -q
+Örnekler bu dosya için yazıldı; TTS-40 test metinlerinden alınmadı. Çalıştırma: uv run pytest tts/tests -q
 """
 import sys
 from pathlib import Path

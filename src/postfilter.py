@@ -1,4 +1,4 @@
-"""3.6 sonrası kalite filtresi: data/clean/clean.jsonl → data/clean/filtered.jsonl (+ rapor)
+"""Elle inceleme sonrası kalite filtresi: data/clean/clean.jsonl → data/clean/filtered.jsonl (+ rapor)
 
 Elle incelemede (185 örnek, 11 Ara) bulunan sistematik sorunlar tüm veride kodla temizlenir. Yerel çalışır (API yok).
 

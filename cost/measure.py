@@ -1,4 +1,4 @@
-"""Faz 8.6: yerel sistemin kapasitesi ve gücü. Maliyet modelinin (cost_model.py) ölçülen girdilerini üretir.
+"""Yerel sistemin kapasitesi ve gücü. Maliyet modelinin (cost_model.py) ölçülen girdilerini üretir.
 
 Bölümler sırayla çalışır; her bölümde belirli sayıda "kullanıcı" süre dolana kadar durmadan istek gönderir:
   boşta · sohbet x1 · sohbet x2 · sohbet x4 · program x1 · ses x1 · karışık (2 sohbet + 1 program + 1 ses aynı anda)

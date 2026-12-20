@@ -1,4 +1,4 @@
-"""Faz 6.2: lexicon_draft.tsv (388 ad, öğretmen model taslağı) → lexicon.tsv (kelime düzeyi sözlük).
+"""lexicon_draft.tsv (388 ad, öğretmen model taslağı) → lexicon.tsv (kelime düzeyi sözlük).
 
 Taslakta aynı kelimenin 22 kelimede birden fazla okunuşu vardı. Her kelimeye tek okunuş verilir: taslakta en sık geçen, aşağıdaki
 FIX listesindekiler elle düzeltilmiş. Tereddütlü 13 okunuş 14 Ara 2026'da kulakla seçildi (lexicon_check.py). Ek kelimeler (EXTRA) eğitim verisindeki sıklığa göre seçildi, TTS-40 metinlerine bakılmadı.

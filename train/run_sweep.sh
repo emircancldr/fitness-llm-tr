@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 5.2 tarama: 3 yapılandırmayı art arda eğitir (her biri ~70 dk).
+# Tarama: 3 yapılandırmayı art arda eğitir (her biri ~70 dk).
 # Önce LM Studio'yu (menü çubuğundan Quit) ve tarayıcıyı tamamen kapat (tepe bellek ~12,8 GB / 16 GB).
 # Kullanım: bash train/run_sweep.sh [model klasörü]
 # Biten yapılandırma (300. adım kaydı var) atlanır; çöken yapılandırma loglanır ve sıradakine geçilir.

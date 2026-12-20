@@ -1,4 +1,4 @@
-"""3.3-3.4 Tam üretim (EVREN): plan → sorular (toplu) → öğretmen cevapları → validator → data/raw/*.jsonl
+"""Tam üretim (EVREN): plan → sorular (toplu) → öğretmen cevapları → validator → data/raw/*.jsonl
 
 Karar (30 Kas, pilot 2.2b + kör inceleme): T1 ana öğretmen deepseek-v4.1-flash, hacim desteği gemma-4-31b (yalnız T1,
 validator'dan geçenler kalır); T2 + uç durum + güvenlik cevapları deepseek; T2 kullanıcı mesajları glm-5.3 (toplu).
@@ -44,7 +44,7 @@ _cached_catalog = functools.lru_cache(maxsize=1)(skeleton.load_catalog)
 sampler.load_catalog = _cached_catalog          # sample_profile her çağrıda CSV okumasın
 
 from llm import Caller, extract_json, make_client  # noqa: E402
-from pilot import (MAX_TOKENS, PROMPT_VERSIONS, Q_SCHEMA, TEMPERATURE, MockCaller, build_t2_prompt,  # noqa: E402
+from pilot import (PROMPT_VERSIONS, Q_SCHEMA, TEMPERATURE, MockCaller, build_t2_prompt,  # noqa: E402
                    prepare, run_t1, run_t2)
 from prompt_builder import build_q  # noqa: E402
 from sampler import CATEGORY_INFO, EDGES, MATRIX, sample_profile, sample_t2_settings  # noqa: E402

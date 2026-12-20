@@ -1,7 +1,7 @@
-"""Kör uzman kontrolü (Faz 8.3): 10 test sorusu x 3 model = 30 cevap, bir insan puanlar, LLM hakemle uyumu ölçülür.
+"""Kör uzman kontrolü: 10 test sorusu x 3 model = 30 cevap, bir insan puanlar, LLM hakemle uyumu ölçülür.
 
   uv run python src/human_check.py build                       # form + anahtar → ../karsilastirma/uzman/
-  uv run --with scipy python src/human_check.py score [dosya…]  # varsayılan: ../karsilastirma/uzman/sonuclar/*.json
+  uv run python src/human_check.py score [dosya…]  # varsayılan: ../karsilastirma/uzman/sonuclar/*.json
 
 Örneklem (puanlara bakılmadan, seed 2026): tabakalı rastgele, 4 program + 6 sohbet. Çıkarılanlar: boş cevap veya bozuk ham JSON
 içeren sorular (puanı tartışmasız / kimliği ele verir) ve örnekleri daha önce proje sahibine gösterilmiş sorular.

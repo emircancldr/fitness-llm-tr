@@ -7,7 +7,7 @@ Her deney: tarih, amaç, ayar, sonuç, karar. Ham çıktılar `eval/runs/` altı
 ## 2026-11-26 · E1 · EVREN öğretmen modelleri araç / JSON desteği testi
 
 **Amaç:** Öğretmen adaylarının tek adımlı araç akışını (tools → tool_choice none + JSON) destekleyip desteklemediğini
-görmek (PROJECT_PLAN 8.9 madde 2, A4).
+görmek.
 
 **Ayar:** `src/tool_support_test.py`, prompt `teacher_chat_a_v1` (SYSTEM + TEACHER_NOTES, sentetik bağlam),
 `spec/tools.json` (6 araç), sıcaklık 0,3, seed 42, `reasoning_effort=low` (gemma hariç; desteklemiyor).
@@ -77,7 +77,7 @@ Ham kayıt: `eval/runs/tool_support_20261126_0551.jsonl` · 20 çağrı · 91.97
   hataları, düşük veri kalitesinde yük indirimi kodda (%10), iskelet etiketi "Üst Vücut A/B".
 - **Sınırlılık:** 5 örnek, tek puanlayıcı (yardımcı olarak bir LLM ile birlikte incelendi); yön gösterici.
 
-## 2026-12-06/07 · E3 · Tam üretim (3.3-3.4) ve tekrar ayıklama (3.5)
+## 2026-12-06/07 · E3 · Tam üretim ve tekrar ayıklama
 
 - **Plan:** `src/generate.py --seed 2027 --raw-total 2800` → 2.800 örnek (T1 1.120, T2 1.680: uç durum 281, güvenlik 139),
   pairwise kapsama k=3; test 150 (T1 60 + T2 90) ayrı profillerle (`t` öneki). Plan karıştırılmış (erken durdurmada dağılım korunur).
@@ -97,9 +97,9 @@ Ham kayıt: `eval/runs/tool_support_20261126_0551.jsonl` · 20 çağrı · 91.97
   mesai saati çarpanı hariç. Kredi darboğaz olmadı; sınırlayıcı etken verim (429/503).
 - **Tekrar ayıklama (`src/dedupe.py`, kelime 3'lü Jaccard, görev+kategori içinde):** 2 yakın tekrar atıldı → **2.609 örnek**
   (`data/clean/clean.jsonl`, rapor `data/clean/dedupe_report.md`).
-- **Sıradaki:** 3.6 elle inceleme (`src/review_dump.py` → rastgele 50 + güvenlik 135), sonra `split.py --version v1.0`.
+- **Sıradaki:** elle inceleme (`src/review_dump.py` → rastgele 50 + güvenlik 135), sonra `split.py --version v1.0`.
 
-## 2026-12-11 · E4 · Elle + yapay zekâ destekli inceleme (3.6), kalite filtresi ve veri v1.0 (4.1)
+## 2026-12-11 · E4 · Elle + yapay zekâ destekli inceleme, kalite filtresi ve veri v1.0
 
 - **Elle inceleme (Emircan, 185 örnek: rastgele 50 + güvenliğin tamamı 135; `src/review_dump.py`):** 22 ÇIKAR (%11,9),
   25 SINIRDA. Rastgele T1'de 9/20 ÇIKAR, T2 + uç durumda 1/30; acil belirtide 4/14 ÇIKAR.
@@ -125,10 +125,10 @@ Ham kayıt: `eval/runs/tool_support_20261126_0551.jsonl` · 20 çağrı · 91.97
   deepseek 1.979 / gemma 249. SHA-256 ve dışlama listesi özetleri `data/final/MANIFEST.json`.
 - **Sınırlılık:** T1 gerekçelerinde programla tam örtüşmeyen ifadeler (SINIRDA) kaldı; T2 yapay zekâ incelemesinin
   duyarlılığı düşük (gizli kontrol 4/6 işaretli). Eğitim verisinde düşük BMI hedefini sorgulayan örnek yok.
-- **Uyarı (5.1 için):** satır uzunluğu medyan ~18K karakter (T1 promptu katalog adaylarıyla uzun) → `mlx-lm`
+- **Uyarı (eğitim için):** satır uzunluğu medyan ~18K karakter (T1 promptu katalog adaylarıyla uzun) → `mlx-lm`
   `max_seq_length` ve 16 GB bellek kontrol edilmeli; varsayılan 2.048 token kesebilir.
 
-## 2026-12-11 · E5 · Eğitim formatı doğrulama ve mini deneme (5.1)
+## 2026-12-11 · E5 · Eğitim formatı doğrulama ve mini deneme
 
 **Ortam:** Mac mini M6 16 GB (Metal önerilen çalışma belleği 12,7 GB) · `mlx-lm` 0.32.2 / `mlx` 0.32.5 · taban
 `lmstudio-community/gemma-4-E4B-it-MLX-4bit` (karışık 4/8-bit; görüntü/ses kuleleri yüklemede atılıyor, ağırlık belleği
@@ -178,7 +178,7 @@ batch üretimi ve kaybı değiştirir):
   `train/adapters/<ad>/log.jsonl` (`JsonlLog` callback).
 - **Değerlendirilip ertelenen:** promptları sıkıştırmak (katalogdan isimleri atmak vb., ek %25-35) → test girdileri ve
   baseline'ların yeniden üretilmesini gerektirir. Gemma 4 E2B → kalite kaybı, son çare.
-- **Sıradaki (5.2):** `bash train/run_sweep.sh`: r8/lr1e-4, r16/lr1e-4, r8/lr2e-4 × 300 iterasyon (cosine, 20 adım
+- **Sıradaki:** `bash train/run_sweep.sh`: r8/lr1e-4, r16/lr1e-4, r8/lr2e-4 × 300 iterasyon (cosine, 20 adım
   ısınma, aynı veri sırası), val loss her 100 adımda aynı 25 valid örneğinde. En iyi yapılandırmayla 1 tam epoch.
 - **Sınırlılık:** uzun devam programı (T1) eğitimde 36 örnek eksik; test setinde bu uzunlukta girdiler var (çıkarımda
   bellek sorunu yok, yalnız eğitimde).
@@ -230,7 +230,7 @@ batch üretimi ve kaybı değiştirir):
   Kayıp iş: 1000→1110 (iki kez, ~1 saat). `full_r8_lr1e-4_resume.yaml` = başarısız ikinci denemenin config'i.
 - **Süre:** toplam eğitim ~8 sa 40 dk (02:15-07:59 + 14:54-18:13), kesintilerle ~16 saat.
 - **Sınırlılık:** tek epoch; 2. epoch küçük ek kazanç sağlayabilir (eğri hâlâ hafif iniyor), zaman nedeniyle yapılmadı.
-- **Sıradaki (5.3):** `mlx_lm.fuse` ile adapter + taban model birleştirme → LM Studio'ya yükleme → hızlı göz kontrolü.
+- **Sıradaki:** `mlx_lm.fuse` ile adapter + taban model birleştirme → LM Studio'ya yükleme → hızlı göz kontrolü.
 
 ## E8 · Birleştirme (fuse) ve LM Studio duman testi (5.3, 12 Ara)
 
@@ -263,13 +263,13 @@ batch üretimi ve kaybı değiştirir):
   araç çağırmadan cevaba geçti ve programda olmayan hareketi "var" dedi (2. turda "yok" diyip yine
   `revision_suggestion` verdi; beklenen `clarification_needed`); T2 #1'de "son 7 günde 10 gün kayıt" tutarsızlığı.
   Tam ölçüm 150 test girdisinde (4.3 / 5.4, 8.1).
-- **Not (4.3 için):** ham modelin 1. turda boş içerik + araçsız dönmesi biçim sorunu olabilir (ör. düşünme kanalı);
+- **Not (ham model koşusu için):** ham modelin 1. turda boş içerik + araçsız dönmesi biçim sorunu olabilir (ör. düşünme kanalı);
   baseline toplanırken ham çıktı kaydedilip kontrol edilecek, ham model haksız yere cezalandırılmasın.
 
 ## E9 · Değerlendirme düzeneği (4.2 / 4.3 / 5.4 hazırlığı, 12 Ara)
 
 - `src/eval_run.py`: 150 test girdisi (T1 60, T2 90) → `../karsilastirma/runs/<model>.jsonl` (özel klasör, git dışı).
-  Protokol (Emircan onayı): sıcaklık T1 0,35 / T2 0,5 + spec seed'i, top_p 1,0, JSON zorlaması yok, Gemma'da düşünme
+  Protokol (koşulardan önce sabitlendi): sıcaklık T1 0,35 / T2 0,5 + spec seed'i, top_p 1,0, JSON zorlaması yok, Gemma'da düşünme
   kapalı, token sınırı T1 4.500 / T2 1.000 + 2.000, streaming ile TTFT. Bağlamdan yeniden üretilen promptlar
   test.jsonl ile **150/150 birebir aynı** (tekrarlanabilirlik). T2 akışı pilot.run_t2 ile aynı; ToolRunner seed'li.
 - **Adillik düzeltmeleri** (4 örneklik denemelerde bulundu):
@@ -366,7 +366,7 @@ batch üretimi ve kaybı değiştirir):
 - **Fark nereden geliyor (keşif amaçlı):** `revision_swap` (doğruluk 2,45 / 4,05, n = 11) ve `training_performance` (3,12 / 4,46, n = 13).
   Elle kontrol: 17 öneri kartının en az 4'ünde metin ve kart farklı hareket söylüyor (GPT 25'te 1). İki soruda eğitilmiş model ikinci turda
   yeniden araç çağırdı, cevap boş kaldı. GPT'nin `general_no_tool` kaybı 4 boş JSON nesnesinden.
-- **Açık:** uzman spot kontrolü (8.3). Hakemin insanla uyumu ölçülmedi.
+- **Açık:** uzman spot kontrolü. Hakemin insanla uyumu ölçülmedi.
 
 ## E14 · İnsan spot kontrolü: protokol (8.3, 13 Ara, sonuç bekleniyor)
 
@@ -425,7 +425,7 @@ batch üretimi ve kaybı değiştirir):
 - **Sonuç 2, atlanan cümleler (`tts/skip_check.py`, protokolde yoktu, farklar okunurken eklendi):** A 40 sesin 3'ünde, female-01 80 sesin 5'inde (C'de
   40'ın 3'ü) metnin bir parçasını okumadı; kısa pencerelerle yeniden dinletince de çıkmadı. female-01 bir metinde iki kez 6-7 sn
   sustu. male-04: 80 sesin 0'ı. Tek tohum ve küçük örneklem, oranlar kesin değildir. Sesler yeniden üretilmedi. Ses servisine uzun sessizlik ve
-  eksik kelime denetimi konacak (6.3).
+  eksik kelime denetimi konacak.
 - **Sonuç 3, kulak denetimi (`tts/ear_check.py`, 14 Ara):** rastgele 12 zor metin x 3 sistem, 153 ifade, sıra karışık, tek dinleyici (proje
   sahibi). Boş kalan 1 işaret (C female-01, "Cable Side Bend") dinleyiciye sonradan soruldu: doğru.
 

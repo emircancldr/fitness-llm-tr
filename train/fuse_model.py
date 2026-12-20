@@ -1,4 +1,4 @@
-"""LoRA adapter'ını taban modelle birleştirir (5.3); çok kipli dosya yapısını korur.
+"""LoRA adapter'ını taban modelle birleştirir; çok kipli dosya yapısını korur.
 
 Neden mlx_lm.fuse değil?
   1. LM Studio (mlx_engine) config'te vision_config görürse modeli mlx-vlm yolundan çalıştırır; Gemma 4'ün araç

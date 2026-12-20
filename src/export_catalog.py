@@ -42,7 +42,7 @@ def main() -> None:
             "tracking_mode": ex["trackingMode"],
             "equipment_options": join_options(ex["equipmentOptions"]),
             "search_terms_tr": "|".join(ex.get("searchTerms", [])),
-            "contraindicated_injuries": "",  # Adım 1.1b'de kendi kurallarımızla doldurulacak
+            "contraindicated_injuries": "",  # src/contraindications.py kendi kurallarımızla doldurur
         })
 
     ids = [r["id"] for r in rows]

@@ -1,11 +1,11 @@
-"""Faz 4.2 / 4.3 / 5.4: 150 test girdisini bir modele sorar, ham cevapları + süreleri + doğrulamayı kaydeder.
+"""150 test girdisini bir modele sorar, ham cevapları + süreleri + doğrulamayı kaydeder.
 
 Modeller (aynı açık format, aynı prompt, aynı araçlar, aynı akış):
   base       Gemma 4 E4B (LM Studio, gemma-4-e4b-base-mlx = lmstudio-community 4-bit ağırlıklarının hard link kopyası)
   trained    Gemma 4 E4B + LoRA (LM Studio, gemma-4-e4b-fitness-tr-mlx)
   gpt41mini  gpt-4.1-mini (OpenAI API, .env OPENAI_API_KEY)
 
-Protokol kararları (12 Ara, Emircan onayı; karsilastirma/README.md):
+Protokol kararları (12 Ara 2026, koşulardan önce sabitlendi):
   - Sıcaklık üretimdeki değerler: T1 0,35 · T2 0,5; sabit seed (spec seed'i).
   - JSON zorlaması yok (response_format gönderilmez): "geçerli JSON oranı" ölçütün kendisi. Parser üç modele de
     aynı hoşgörüyle davranır (```json çiti, düşünme blokları temizlenir: llm.extract_json).

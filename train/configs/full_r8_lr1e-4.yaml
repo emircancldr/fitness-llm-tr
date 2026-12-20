@@ -1,4 +1,4 @@
-# 5.2 sonu: tam eğitim. Taramanın kazananı r8_lr1e-4 (val 0,447 @300; r16 0,453, r8_lr2e-4 0,514).
+# Tam eğitim. Taramanın kazananı r8_lr1e-4 (val 0,447 @300; r16 0,453, r8_lr2e-4 0,514).
 # 1 tam epoch = 2.007 örnek / batch 1 = 2.007 iterasyon (~7-7,5 saat). Cosine tüm uzunluğa yayıldı.
 # Çalıştırma: uv run python train/lora_run.py -c train/configs/full_r8_lr1e-4.yaml --model <LM Studio model klasörü>
 model: lmstudio-community/gemma-4-E4B-it-MLX-4bit

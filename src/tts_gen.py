@@ -1,8 +1,8 @@
-"""3.7 TTS metinleri (EVREN): 25 sentetik brifing segmenti (TTS-40'ın açık kısmı) + 388 isim telaffuz sözlüğü taslağı.
+"""TTS metinleri (EVREN): 25 sentetik brifing segmenti (TTS-40'ın açık kısmı) + 388 isim telaffuz sözlüğü taslağı.
 
 Yalnız sentetik metin ve açık katalog isimleri gönderilir. Çıktılar:
   data/tts40/synthetic_segments.jsonl   (25 segment: id, emotion, hard_cases, text, metadata)
-  tts/lexicon_draft.tsv                 (id, name, reading) — taslak, Faz 6.2'de kulakla düzeltilir
+  tts/lexicon_draft.tsv                 (id, name, reading) — taslak, tts/build_lexicon.py sözlüğe çevirir
 
 Kullanım:
     uv run python src/tts_gen.py --segments --lexicon

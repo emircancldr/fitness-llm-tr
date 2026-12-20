@@ -1,4 +1,4 @@
-"""Faz 9.1: sohbet + program + ses için bulut ve yerel maliyet. Girdiler inputs.json (kaynaklı) ve measure.py ölçümü.
+"""Sohbet + program + ses için bulut ve yerel maliyet. Girdiler inputs.json (kaynaklı) ve measure.py ölçümü.
 
 Yerel maliyet iki biçimde verilir:
   (a) cihaz zaten var : yalnız elektrik
@@ -12,7 +12,7 @@ Dahil olmayanlar: bakım emeği, yer, internet, yedek cihaz, kesinti riski. Bulu
 Ölçüm: ../karsilastirma/maliyet/olcum.json (measure.py yazar), yoksa repodaki özet cost/measured.json.
 
 Kullanım: uv run python cost/cost_model.py [--olcum olcum.json]   →  ../karsilastirma/maliyet/{maliyet.json, maliyet.md}
-          uv run --with matplotlib python cost/cost_model.py --grafik   # ek olarak results/figures/08_geri_odeme.png
+          uv run python cost/cost_model.py --grafik   # ek olarak results/figures/08_geri_odeme.png
 """
 from __future__ import annotations
 

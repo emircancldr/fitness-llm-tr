@@ -1,4 +1,4 @@
-"""Faz 6.3: yazgı-tts-1 + düzeltici için yerel ses servisi. OpenAI'nin /v1/audio/speech uç noktasıyla aynı biçimde çağrılır.
+"""yazgı-tts-1 + düzeltici için yerel ses servisi. OpenAI'nin /v1/audio/speech uç noktasıyla aynı biçimde çağrılır.
 
   metin ─► normalize.prepare() ─► yazgı-tts-1 (CPU) ─► sessizlik denetimi ─► (gerekirse hız) ─► mp3 veya wav
 

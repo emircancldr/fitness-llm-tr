@@ -1,4 +1,4 @@
-"""5.3 duman testi: LM Studio'daki modele valid setinden birkaç örnek sorar (tam değerlendirme değil, 5.4/8.1'de).
+"""Duman testi: LM Studio'daki modele valid setinden birkaç örnek sorar (tam değerlendirme değil, o src/eval_run.py ile yapılır).
 
 Her T2 araçlı örnek için iki tur:
   1. tur: araç çağrısına kadarki konuşma + araçlar (tool_choice auto) → hangi araç çağrıldı? (beklenenle yan yana)

@@ -1,6 +1,6 @@
 # TTS fitness normalizasyonu: kural listesi v2.1
 
-> `tts/normalize.py` bu belgeye göre yazılır (Adım 6.1). Her kural için birim testi (`tts/tests/`) yazılır.
+> `tts/normalize.py` bu belgeye göre yazılır. Her kural için birim testi (`tts/tests/`) yazılır.
 > Sürüm: v2 · 13 Aralık 2026 (v1: 26 Kasım 2026)
 > v2.1 (14 Aralık 2026): tereddütlü 13 okunuş kulakla seçildi, iyelikli tamlama ekleri eklendi, kurallar ve sözlük donduruldu (`tts/frozen.json`).
 > v2 değişiklikleri (TTS-40'a bakılmadan, eğitim verisindeki 10.600 cümle taranarak): F13 ve F14 eklendi, F9 `1TM`'yi de kapsar,
@@ -70,7 +70,7 @@ olarak yakalanmamalı; F1 yalnız `x`'in iki yanında tam sayı varsa çalışı
   Türkçe ek, seçilen okunuşa uydurulur: `RPE'yi` → "zorlanma derecesini", `BMI'n` → "beden kitle indeksin", `RDL'yi` → "ar di eli".
 
 - Format: `yazılı<TAB>okunuş<TAB>tür(word|phrase|acronym)<TAB>kaynak(evren|manual)`.
-- Taslak EVREN ile üretilir (Adım 3.7, 30 Kas'tan önce), TTS-40'ta geçenler kulakla düzeltilir (Adım 6.2).
+- Taslak EVREN ile üretilir, TTS-40'ta geçenler kulakla düzeltilir.
 - yazgı `pronunciations` parametresi uzun anahtarları önce uygular → ifadeler kelimelerden önce eşleşir.
 
 ## Hız

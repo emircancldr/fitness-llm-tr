@@ -1,4 +1,4 @@
-# 5.1 mini deneme: 6 örnek (en uzun ≤8192), bellek ve hız ölçümü (adapter atılır)
+# Mini deneme: 6 örnek (en uzun ≤8192), bellek ve hız ölçümü (adapter atılır)
 model: lmstudio-community/gemma-4-E4B-it-MLX-4bit   # yerelde --model ile LM Studio klasörü verilir
 train: true
 fine_tune_type: lora

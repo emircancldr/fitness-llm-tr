@@ -110,7 +110,7 @@ Servis OpenAI'ın `/v1/audio/speech` biçimini kullanır. Mevcut bir OpenAI iste
 ### Anahtarsız çalışan diğer komutlar
 
 ```bash
-uv run --with pytest pytest tts/tests -q               # düzeltici, ölçüm ve servis testleri
+uv run pytest tts/tests -q               # düzeltici, ölçüm ve servis testleri
 uv run python src/generate.py --mock --limit 12         # veri üretim hattı, sahte öğretmenle
 uv run python cost/cost_model.py                        # maliyet tabloları, kayıtlı ölçümle
 ```
@@ -127,12 +127,12 @@ Veri üretimi ve hakem için [EVREN](https://evren.ssyz.org.tr) anahtarı, bulut
 | Eğit (yaklaşık 9 saat) | `uv run python train/lora_run.py -c train/configs/full_r8_lr1e-4.yaml --model <Gemma 4 E4B klasörü>` |
 | Birleştir | `uv run python train/fuse_model.py --adapter <adapter klasörü> --variant 8 --out <çıktı klasörü>` |
 | 150 testi çalıştır | `uv run python src/eval_run.py --model trained` (`base`, `gpt41mini`) |
-| Puanla | `uv run --with matplotlib python src/analyze.py`, `uv run python src/judge.py` |
+| Puanla | `uv run python src/analyze.py`, `uv run python src/judge.py` |
 | Sesleri üret ve ölç | `uv run python tts/synth_local.py`, `uv run python tts/eval_tts.py` |
 | Yük ve maliyet | `uv run python cost/measure.py`, `uv run python cost/cost_model.py` |
 
 Değerlendirme ve maliyet betikleri çıktılarını repo klasörünün **yanındaki** `karsilastirma/` klasörüne yazar. Bulut modellerinin ham cevapları
-yayımlanmadığı için bu klasör repoda yoktur.
+yayımlanmadığı için bu klasör repoda yoktur. Puanlar, istatistikler ve tablolar [eval/results/](eval/results/) klasöründe.
 
 ## Sonuçların ayrıntısı
 
@@ -167,7 +167,8 @@ Aktif kullanıcı ayda 30 mesaj, 4 program ve 4 sesli anlatım (yaklaşık 3'er 
 
 ![Geri ödeme](docs/figures/08_geri_odeme.png)
 
-Ayarlar, istatistikler, başarısız denemeler ve protokol değişiklikleri dahil bütün kayıt: [docs/experiments.md](docs/experiments.md)
+Ayarlar, istatistikler, başarısız denemeler ve protokol değişiklikleri dahil bütün kayıt: [docs/experiments.md](docs/experiments.md).
+Karşılaştırma raporu ve sonuç tabloları: [eval/results/](eval/results/)
 
 ## Sınırlılıklar
 
@@ -197,6 +198,7 @@ Ayarlar, istatistikler, başarısız denemeler ve protokol değişiklikleri dahi
 | [tts/](tts/) | Düzeltici, 264 satırlık okunuş sözlüğü, ses servisi, ses ölçümleri |
 | [cost/](cost/) | Yük ölçümü, maliyet modeli ve kaynaklı girdiler |
 | [data/](data/) | Veri sürümünün özeti ve sentetik ses metinleri. Asıl veri Hugging Face'te yayımlanacak |
+| [eval/results/](eval/results/) | Son değerlendirmenin puanları, istatistikleri ve karşılaştırma raporu |
 | [docs/](docs/) | Deney kayıtları ve grafikler |
 
 ## Lisans ve atıf

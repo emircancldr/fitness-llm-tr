@@ -1,0 +1,282 @@
+{
+ "ozet": {
+  "A alloy/ad": {
+   "ifade": 24,
+   "doğru": 23,
+   "garip": 1,
+   "yanlış": 0
+  },
+  "A alloy/sayı": {
+   "ifade": 27,
+   "doğru": 15,
+   "garip": 1,
+   "yanlış": 11
+  },
+  "C female-01/ad": {
+   "ifade": 24,
+   "doğru": 18,
+   "garip": 5,
+   "yanlış": 1
+  },
+  "C female-01/sayı": {
+   "ifade": 27,
+   "doğru": 27,
+   "garip": 0,
+   "yanlış": 0
+  },
+  "C male-04/ad": {
+   "ifade": 24,
+   "doğru": 15,
+   "garip": 7,
+   "yanlış": 2
+  },
+  "C male-04/sayı": {
+   "ifade": 27,
+   "doğru": 25,
+   "garip": 1,
+   "yanlış": 1
+  }
+ },
+ "sorunlu": [
+  {
+   "id": "tts-s03",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "ad",
+   "ifade": "Lying Dumbbell External Rotation",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s03",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "1RM",
+   "ifade": "1RM",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s10",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "dakika",
+   "ifade": "45 dk",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s10",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "saniye",
+   "ifade": "90 sn",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s16",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "ad",
+   "ifade": "Two-Arm Kettlebell Press",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s22",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "ad",
+   "ifade": "Lying Cable Curl",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s22",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "RIR",
+   "ifade": "RIR 2",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s22",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "RIR",
+   "ifade": "RIR 2",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s20",
+   "sistem": "C",
+   "voice": "female-01",
+   "tur": "ad",
+   "ifade": "Lying Leg Raise",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s20",
+   "sistem": "C",
+   "voice": "female-01",
+   "tur": "ad",
+   "ifade": "Dumbbell Fly",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s20",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "ad",
+   "ifade": "Lying Leg Raise",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s20",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "ad",
+   "ifade": "Dumbbell Fly",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s24",
+   "sistem": "C",
+   "voice": "female-01",
+   "tur": "ad",
+   "ifade": "Close-Grip Bench Press",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s24",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "ad",
+   "ifade": "Close-Grip Bench Press",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s24",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "1RM",
+   "ifade": "1RM",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s07",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "ad",
+   "ifade": "Neutral Grip Dumbbell Bent-Over Row",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s07",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "ad",
+   "ifade": "Single-Leg Leg Extension",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s07",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "1RM",
+   "ifade": "1RM",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s07",
+   "sistem": "C",
+   "voice": "female-01",
+   "tur": "ad",
+   "ifade": "Neutral Grip Dumbbell Bent-Over Row",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s17",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "set x tekrar",
+   "ifade": "3x12",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s17",
+   "sistem": "C",
+   "voice": "female-01",
+   "tur": "ad",
+   "ifade": "Seated Calf Raise (Machine)",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s17",
+   "sistem": "C",
+   "voice": "female-01",
+   "tur": "ad",
+   "ifade": "Seal Row",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s17",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "ad",
+   "ifade": "Seated Calf Raise (Machine)",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s17",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "ad",
+   "ifade": "Seal Row",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s13",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "set x tekrar",
+   "ifade": "3x12",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s13",
+   "sistem": "C",
+   "voice": "male-04",
+   "tur": "kilo",
+   "ifade": "62,5 kg",
+   "isaret": "garip"
+  },
+  {
+   "id": "tts-s15",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "1RM",
+   "ifade": "1RM",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s15",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "kcal",
+   "ifade": "2.500 kcal",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s14",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "RPE",
+   "ifade": "RPE 8",
+   "isaret": "yanlış"
+  },
+  {
+   "id": "tts-s14",
+   "sistem": "A",
+   "voice": "alloy",
+   "tur": "RIR",
+   "ifade": "RIR 2",
+   "isaret": "garip"
+  }
+ ]
+}

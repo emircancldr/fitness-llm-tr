@@ -1,4 +1,4 @@
-# 5.2 tarama: r16_lr1e-4 (rank 16, lr 1.0e-4). 300 iterasyon (~1-1,5 saat), aynı veri sırası (seed 0) → val loss karşılaştırılabilir.
+# Tarama: r16_lr1e-4 (rank 16, lr 1.0e-4). 300 iterasyon (~1-1,5 saat), aynı veri sırası (seed 0) → val loss karşılaştırılabilir.
 # Çalıştırma: uv run python train/lora_run.py -c train/configs/r16_lr1e-4.yaml --model <LM Studio model klasörü>
 model: lmstudio-community/gemma-4-E4B-it-MLX-4bit
 train: true

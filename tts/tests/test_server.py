@@ -1,6 +1,6 @@
 """Ses servisi: biçim, hata, token ve sessizlik denetimi. Gerçek model yüklenmez, yerine sahte bir ses üretici konur.
 
-Çalıştırma: uv run --with pytest pytest tts/tests -q
+Çalıştırma: uv run pytest tts/tests -q
 """
 import io
 import sys

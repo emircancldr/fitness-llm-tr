@@ -1,4 +1,4 @@
-"""3.6 Elle inceleme dosyası: data/clean/clean.jsonl → data/clean/review_3.6.md
+"""Elle inceleme dosyası: data/clean/clean.jsonl → data/clean/review_3.6.md
 
 - Rastgele 50 (katmanlı: 20 T1 [öğretmen karışık] + 22 T2 + 8 uç durum) + güvenlik örneklerinin TAMAMI.
 - Her örnek okunur biçimde: T1'de profil + aralıklar + döngü + program (egzersiz adlarıyla) + metinler;

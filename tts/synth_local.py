@@ -1,4 +1,4 @@
-"""Faz 6.4: TTS-40 metinlerini yazgı-tts-1 ile bu bilgisayarda seslendirir.
+"""TTS-40 metinlerini yazgı-tts-1 ile bu bilgisayarda seslendirir.
 
   B = ham yazgı: metin olduğu gibi verilir
   C = yazgı + düzeltici: metin önce normalize.prepare()'den geçer (kurallar + okunuş sözlüğü)

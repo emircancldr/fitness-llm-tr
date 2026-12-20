@@ -1,4 +1,4 @@
-"""Faz 8.4: sayı, kısaltma ve egzersiz adlarının doğru okunup okunmadığını kulakla denetler (Whisper'ın göremediği hatalar).
+"""Sayı, kısaltma ve egzersiz adlarının doğru okunup okunmadığını kulakla denetler (Whisper'ın göremediği hatalar).
 
 Protokol (14 Ara 2026, sayfa dinlenmeden yazıldı):
   - 25 zor metinden 12'si rastgele seçilir (tohum 2026), tek koşul: her zor kalıp türü en az bir kez geçsin. Whisper sonucuna bakılmaz.

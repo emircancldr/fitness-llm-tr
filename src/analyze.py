@@ -1,4 +1,4 @@
-"""Faz 8.1 / 9.2: ham değerlendirme çıktılarını (eval_run.py) aynı ölçütlerle puanlar; tablo, istatistik ve grafik üretir.
+"""Ham değerlendirme çıktılarını (eval_run.py) aynı ölçütlerle puanlar; tablo, istatistik ve grafik üretir.
 
 Model çalıştırmaz. Girdi: ../karsilastirma/runs/{trained,base,gpt41mini,base_json,gpt41mini_json}.jsonl
 Çıktı: ../karsilastirma/results/ (puanlar.csv, metrikler.csv, testler.csv, hatalar.csv, kategoriler.csv, sayilar.json, figures/)
@@ -15,7 +15,7 @@ yalnız uyarı olan kurallar; "hoşgörü" = ana ölçüt, toplam metin sınır�
 bırakılan yan alanlar (preview_summary, proposed_changes, requires_confirmation, changes_from_previous, cycle_review, notes)
 boş değerle tamamlanır ve bozuk JSON'dan kurtarılan nesne kabul edilir (ham modelin 0'ı yalnız biçimden mi geliyor sorusu için).
 
-Kullanım: uv run --with matplotlib python src/analyze.py
+Kullanım: uv run python src/analyze.py
 """
 from __future__ import annotations
 

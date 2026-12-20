@@ -1,4 +1,4 @@
-"""Faz 0.7 / 6: yazgı-tts-1'in 8 hazır sesini aynı metinlerle konuşturur ve dinleme sayfası hazırlar (ses seçimi).
+"""yazgı-tts-1'in 8 hazır sesini aynı metinlerle konuşturur ve dinleme sayfası hazırlar (ses seçimi).
 
 Metinler TTS-40'ta geçmez: ses, test metinlerine bakılmadan seçilir. Sayılar yazgı'nın zaten doğru okuduğu biçimdedir, çünkü
 burada okuma hatası değil ses seçiliyor. Süre de ölçülür (CPU, GPU'yu dil modeline bırakmak için).

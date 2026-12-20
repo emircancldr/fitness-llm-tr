@@ -1,4 +1,4 @@
-"""2.2b EVREN öğretmen pilotu: 10 T1 + 10 T2 girdi × 3 öğretmen → validator geçme oranı, süre, token, kör inceleme.
+"""EVREN öğretmen pilotu: 10 T1 + 10 T2 girdi × 3 öğretmen → validator geçme oranı, süre, token, kör inceleme.
 
 Akış:
   1. sampler.pilot_set() → 20 örnek spesifikasyonu; context_gen + skeleton + prompt_builder ile girdiler.
@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from context_gen import generate_context, performance_for_loads  # noqa: E402
 from llm import TEACHERS, Caller, extract_json, make_client, response_format_for  # noqa: E402
-from prompt_builder import GROUP_TR, build_q, build_t1, build_t2, num  # noqa: E402
+from prompt_builder import build_q, build_t1, build_t2, num  # noqa: E402
 from sampler import CATEGORY_INFO, pilot_set  # noqa: E402
 from skeleton import build_task, load_catalog  # noqa: E402
 from tools_exec import ToolRunner, load_tools  # noqa: E402

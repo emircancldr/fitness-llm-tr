@@ -1,4 +1,4 @@
-"""Faz 4.4: TTS-40 metinlerini A sistemiyle (bulut, gpt-4o-mini-tts) seslendirir. B ve C (yazgı, yerel): synth_local.py.
+"""TTS-40 metinlerini A sistemiyle (bulut, gpt-4o-mini-tts) seslendirir. B ve C (yazgı, yerel): synth_local.py.
 
 Protokol (13 Ara 2026, sesler üretilmeden yazıldı):
   - Metin olduğu gibi gönderilir: ön işleme, düzeltme, okunuşa çevirme yok.

@@ -154,7 +154,7 @@ T2:
 test_split:
   profile_holdout: true      # test profilleri train/valid'de hiç yok
   stratify_by: [task, T2.subcategories, days_per_week, equipment_access, injuries]
-  prompt_length_groups:      # prefill ölçümü için (Bölüm 11)
+  prompt_length_groups:      # prefill ölçümü için
     short: "< 2.5K token"
     medium: "2.5K - 5K token"
     long: "> 5K token"

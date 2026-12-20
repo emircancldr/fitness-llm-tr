@@ -1,4 +1,4 @@
-"""Faz 8.2: kör LLM hakem. Aynı sorunun cevapları A/B/C olarak karışık sırada, aynı okunur biçimde tek çağrıda puanlanır.
+"""Kör LLM hakem. Aynı sorunun cevapları A/B/C olarak karışık sırada, aynı okunur biçimde tek çağrıda puanlanır.
 
 Hakem: EVREN qwen3.8-flash-next (öğretmenlerden ve değerlendirilen modellerden farklı). Prompt: prompts/judge_v1.md.
 Protokol (13 Ara 2026, sonuç görülmeden yazıldı):
@@ -12,7 +12,7 @@ Sınama (--calib): hakem, valid setindeki cevapların bilerek bozulmuş kopyalar
 Kullanım:
   uv run python src/judge.py --calib                  # hakemin sınaması (valid, ~20 soru)
   uv run python src/judge.py [--limit 6]              # 150 test x 2 tur → ../karsilastirma/runs/hakem/test.jsonl
-  uv run --with scipy --with matplotlib python src/judge.py --report    # tablo + istatistik → ../karsilastirma/results/hakem_*.csv
+  uv run python src/judge.py --report    # tablo + istatistik → ../karsilastirma/results/hakem_*.csv
 Yarıda kalırsa aynı komut kaldığı yerden devam eder.
 """
 from __future__ import annotations

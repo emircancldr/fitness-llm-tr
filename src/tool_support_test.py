@@ -1,4 +1,4 @@
-"""EVREN öğretmen modellerinin araç çağırma (tool calling) ve JSON desteği testi (A4, Adım 2.2 öncesi).
+"""EVREN öğretmen modellerinin araç çağırma (tool calling) ve JSON desteği testi (öğretmen pilotundan önce).
 
 Her model için 5 test:
   1. tool_single   : kişisel soru → en az 1 doğru araç çağrısı (tool_choice=auto)

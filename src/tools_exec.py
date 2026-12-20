@@ -2,7 +2,7 @@
 
 Uygulamadaki gibi araçlar veritabanına gitmez; isteğin bağlam anlık görüntüsünden cevaplanır. Sonuçlar
 modele JSON metni olarak gider (sıkıştırılmış, ensure_ascii=False). Eğitimde de aynı metin kullanılır
-(train-serve uyumu, PROJECT_PLAN 8.8).
+(train-serve uyumu).
 
 Sonuç türleri (category_matrix.yaml → T2.tool_result_variants), veri alanı başına bir kez seçilir:
   normal %90 · empty %6 (o alanda hiç kayıt yok; bağlam tutarlı biçimde boşaltılır) · error %4 (veriye ulaşılamadı)

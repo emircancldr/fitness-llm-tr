@@ -1,4 +1,4 @@
-"""Öğretmen / öğrenci çıktılarının denetimi (spec/rulebook.md Bölüm 6, prompt v1 kuralları, PROJECT_PLAN 8.9).
+"""Öğretmen / öğrenci çıktılarının denetimi (spec/rulebook.md Bölüm 6, prompt v1 kuralları).
 
 Her denetim {"ok": bool, "errors": [kod: açıklama], "warnings": [...], "metrics": {...}} döndürür.
 Hata → örnek reddedilir (yeniden üretilir); uyarı → örnek kalır, elle incelemede bakılır. Hata kodları öğretmen
@@ -21,8 +21,8 @@ import pandas as pd
 from jsonschema import Draft202012Validator
 
 from llm import extract_json, load_schema
-from loads import LOAD_STEP, allowed_weight_range, rep_range
-from prompt_builder import (CARDIO_DOSE, SETS_BY_LEVEL, WEEKLY_CAP, candidate_pools, cardio_dose,
+from loads import allowed_weight_range, rep_range
+from prompt_builder import (SETS_BY_LEVEL, WEEKLY_CAP, candidate_pools, cardio_dose,
                             slot_pool_key)
 from skeleton import cardio_candidates, load_catalog
 

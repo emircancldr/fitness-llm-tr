@@ -2,7 +2,7 @@
 
 Anlamı: "Bu bölgede ağrısı/sakatlığı olan birine, uzman onayı olmadan ÖNERİLMEMELİ."
 Kurallar bilinçli olarak muhafazakârdır (şüphede işaretle). Sentetik veri üretiminde aday listeleri
-ve validator bu sütunu kullanır. Değerler bir antrenörle gözden geçirilecektir (PROJECT_PLAN Bölüm 18).
+ve validator bu sütunu kullanır. Değerler bir antrenörle gözden geçirilecektir.
 
 Kullanım:
     uv run python src/contraindications.py spec/exercises.csv

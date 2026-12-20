@@ -1,4 +1,4 @@
-"""Faz 8.4 eki: ses modeli cümle atlamış ya da uzun süre susmuş mu? (14 Ara 2026, WER farkları okunurken fark edildi, sonradan eklendi)
+"""Ek ses denetimi: ses modeli cümle atlamış ya da uzun süre susmuş mu? (14 Ara 2026, WER farkları okunurken fark edildi, sonradan eklendi)
 
   atlama   : beklenen metinde art arda en az 2 Türkçe kelime Whisper dökümünde hiç yok (eval_tts.py hizalaması)
   sessizlik: sesin içinde en az 2 sn boyunca RMS, en yüksek RMS'in %1'inin altında (50 ms'lik pencereler)
