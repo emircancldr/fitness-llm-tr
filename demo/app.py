@@ -5,10 +5,12 @@ Eğitilmiş ve eğitimsiz Gemma 4 E4B LM Studio'dan (localhost:1234), GPT-4.1 mi
 
 Hazır profiller test setinden alındı (eğitimde görülmedi); geçmişleri kendi tohumlarıyla yeniden üretilir.
 Sıfırdan profilde geçmiş yoktur: model yeni bir kullanıcıyla konuşur.
+Cevap metni yerel ses servisiyle (tts/tts_server.py, localhost:8000) ya da gpt-4o-mini-tts ile dinlenebilir.
 
 Kullanım: uv run python demo/app.py   →   http://localhost:7860
 """
 import json
+import os
 import sys
 from datetime import date
 from functools import cache
@@ -17,8 +19,10 @@ from pathlib import Path
 import jsonschema
 import pandas as pd
 import uvicorn
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
+from openai import OpenAI, OpenAIError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -48,6 +52,8 @@ SETTINGS = {"trained": MODELS["trained"], "base": {**MODELS["base"], "json": Tru
             "gpt41mini": {**MODELS["gpt41mini"], "json": True}}
 # Demoda araçlar her zaman gerçek veriyi döndürür (eğitimdeki boş ve hatalı sonuç örnekleri yok).
 NORMAL_TOOLS = {d: "normal" for d in ("body", "training", "nutrition", "program", "quality")}
+# Ses ayarları değerlendirmedekiyle aynı (model, ses, hız). Bulut sesinin ton cümleleri uygulamaya özel olduğu için yok.
+VOICES = {"yazgi": ("yazgi-tts-1", "yazgi-female-01", 1.0), "openai": ("gpt-4o-mini-tts", "alloy", 1.2)}
 OPTIONAL = {"target_weight_kg": None, "body_composition": None, "available_days": [], "preferred_exercise_ids": [],
             "disliked_exercise_ids": [], "cardio_preference": None, "sleep_hours": None, "stress_level": None,
             "water_liters": None, "motivation": None, "training_history": None, "nutrition_notes": None,
@@ -60,6 +66,15 @@ app = FastAPI()
 @cache
 def client(provider: str):
     return make_client(provider)
+
+
+@cache
+def speech_client(engine: str):
+    if engine == "openai":
+        return client("openai")
+    load_dotenv(ROOT / ".env")  # ses servisi OpenAI ile aynı biçimde çağrılır, yalnız adres farklı
+    return OpenAI(base_url=os.getenv("TTS_BASE_URL", "http://localhost:8000/v1"),
+                  api_key=os.getenv("TTS_TOKEN") or "yerel", max_retries=0)
 
 
 def complete(form: dict, base: str | None) -> dict:
@@ -155,6 +170,16 @@ def chat(req: dict):
     calls = out["calls"][0].get("tool_calls") or []
     return {**result(out), "tools": [{"name": c["function"]["name"], "arguments": c["function"]["arguments"]}
                                      for c in calls]}
+
+
+@app.post("/api/speech")
+def speech(req: dict):
+    model, voice, speed = VOICES[req["engine"]]
+    try:
+        audio = speech_client(req["engine"]).audio.speech.create(model=model, voice=voice, input=req["text"], speed=speed)
+    except OpenAIError as e:
+        raise HTTPException(502, f"Ses üretilemedi ({type(e).__name__})") from e
+    return Response(audio.content, media_type="audio/mpeg")
 
 
 if __name__ == "__main__":

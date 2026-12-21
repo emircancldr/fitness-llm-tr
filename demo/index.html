@@ -46,6 +46,8 @@
   .user { margin: 16px 0 4px auto; max-width: 85%; padding: 8px 12px; border-radius: 12px; background: #eff6ff; }
   .tools { color: var(--muted); font-size: 12px; font-family: ui-monospace, monospace; }
   .change { margin-top: 8px; padding: 8px; background: #f9fafb; border-radius: 6px; font-size: 14px; }
+  .speak { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .speak p, .speak audio { width: 100%; margin: 0; }
   form.ask { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
 </style>
 </head>
@@ -292,6 +294,8 @@ function programCard(r, model) {
       ${(p.cardio_plan || []).map((c) => `<p class="muted">Kardiyo: ${name(c.cardio_exercise_id)}, ${esc(c.schedule_label)}, ${esc(c.duration_min)} dk</p>`).join("")}
       <p>${esc(p.rationale)}</p>
       ${(p.changes_from_previous || []).length ? `<ul>${p.changes_from_previous.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}`);
+    const said = [p.rationale, ...(p.changes_from_previous || [])].filter(Boolean);
+    el.append(speakButtons(said.map((s) => (/[.!?]$/.test(s.trim()) ? s : s + ".")).join(" ")));
   }
   if (r.ok) {
     const use = document.createElement("button");
@@ -302,6 +306,40 @@ function programCard(r, model) {
   }
   el.insertAdjacentHTML("beforeend", rawDetails(r));
   return el;
+}
+
+// ---- Ses ----
+const VOICE_NAMES = { yazgi: "Yazgı (yerel)", openai: "GPT sesi (bulut)" };
+
+function speakButtons(text) {
+  const box = document.createElement("div");
+  box.className = "speak";
+  box.innerHTML = `<button class="act" data-engine="yazgi">Yazgı ile dinle</button>
+    <button class="act" data-engine="openai">GPT sesiyle dinle</button><p class="muted" hidden></p>`;
+  for (const b of box.querySelectorAll("button")) b.onclick = () => listen(box, b.dataset.engine, text);
+  return box;
+}
+
+async function listen(box, engine, text) {
+  const note = box.querySelector("p");
+  box.querySelector("audio")?.remove();
+  box.classList.add("busy");
+  note.hidden = false;
+  note.textContent = `${VOICE_NAMES[engine]} hazırlanıyor…`;
+  const t0 = Date.now();
+  try {
+    const res = await fetch("/api/speech", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ engine, text }) });
+    if (!res.ok) throw new Error((await res.json()).detail);
+    const audio = document.createElement("audio");
+    audio.controls = audio.autoplay = true;
+    audio.src = URL.createObjectURL(await res.blob());
+    box.append(audio);
+    note.textContent = `${VOICE_NAMES[engine]} · ${((Date.now() - t0) / 1000).toFixed(1)} sn'de hazırlandı`;
+  } catch (e) {
+    note.textContent = `${VOICE_NAMES[engine]}: ${e.message}`;
+  } finally {
+    box.classList.remove("busy");
+  }
 }
 
 // ---- Sohbet ----
@@ -330,7 +368,10 @@ function chatCard(r, model) {
   const el = card(r, model);
   const j = r.json || {};
   if (r.tools.length) el.insertAdjacentHTML("beforeend", `<p class="tools">${r.tools.map((t) => esc(`${t.name} ${t.arguments}`)).join("<br>")}</p>`);
-  if (j.reply) el.insertAdjacentHTML("beforeend", `<p>${esc(j.reply)}</p>`);
+  if (j.reply) {
+    el.insertAdjacentHTML("beforeend", `<p>${esc(j.reply)}</p>`);
+    el.append(speakButtons(j.reply));
+  }
   for (const c of j.proposed_changes || []) {
     const what = c.type === "swap_exercise" ? `${name(c.remove_exercise_id)} → ${name(c.add_exercise_id)}`
       : `Günün yeni listesi: ${(c.next_exercise_ids || []).map(name).join(", ")}`;

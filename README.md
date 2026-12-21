@@ -119,6 +119,7 @@ uv run python cost/cost_model.py                  # maliyet tabloları, kayıtl�
 
 Aynı profil ve aynı soru eğitilmiş modele, eğitim öncesi modele ve GPT-4.1 mini'ye sorulur; cevap, süre ve kural denetimi
 alt alta görülür. Profil sıfırdan girilebilir ya da test setinden üç hazır profil (geçmiş kayıtlarıyla) seçilebilir.
+Program gerekçesi ve sohbet cevabı yerel ses servisiyle (yazgı-tts-1 + düzeltici) ya da gpt-4o-mini-tts ile dinlenebilir.
 Arayüzü de aynı sunucu verir, ayrı bir derleme adımı yoktur.
 
 Gerekenler:
@@ -126,10 +127,14 @@ Gerekenler:
 - LM Studio'da `gemma-4-e4b-fitness-tr-mlx` (eğitilmiş) ve `gemma-4-e4b-base-mlx` (eğitim öncesi) adlı iki model.
   İkisi 16 GB belleğe birlikte sığmaz: Developer ayarlarında "JIT models auto-evict" açık kalmalı, böylece istenen model
   yüklenip öteki boşaltılır. İki modelin de Context Length değeri 16384 olmalı.
-- GPT-4.1 mini için `.env` içinde `OPENAI_API_KEY`. GPT seçiliyken profil ve mesajlar OpenAI'ye gönderilir.
+- GPT-4.1 mini ve bulut sesi için `.env` içinde `OPENAI_API_KEY`. GPT seçiliyken profil ve mesajlar, "GPT sesiyle dinle"
+  denince de okunacak metin OpenAI'ye gönderilir.
+
+Son iki komut açık kalır, ayrı terminallerde çalıştırılır:
 
 ```bash
 ~/.lmstudio/bin/lms server start    # LM Studio sunucusu, port 1234
+uv run python tts/tts_server.py     # ses servisi, port 8000
 uv run python demo/app.py           # demo, http://localhost:7860
 ```
 
