@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antrenman koçu · model karşılaştırma</title>
+<style>
+  :root { --accent: #2563eb; --ok: #15803d; --bad: #b91c1c; --line: #e5e7eb; --muted: #6b7280; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #f3f4f6; color: #111827; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .phone { display: flex; flex-direction: column; max-width: 420px; height: 100vh; margin: 0 auto; background: #fff; }
+  @media (min-width: 500px) { .phone { height: calc(100vh - 40px); margin: 20px auto; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; } }
+  header { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0 0 10px; font-size: 16px; }
+  h3 { margin: 12px 0 4px; font-size: 15px; }
+  h4 { margin: 10px 0 2px; font-size: 14px; }
+  .seg { display: flex; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { flex: 1; padding: 7px 4px; border: 0; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  main { flex: 1; overflow-y: auto; padding: 16px; }
+  fieldset { margin: 0; padding: 0; border: 0; }
+  legend { margin-bottom: 8px; font-weight: 600; }
+  label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
+  input, select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  .options label { display: inline-flex; gap: 4px; align-items: center; margin: 4px 12px 4px 0; color: inherit; font-size: 14px; }
+  .options input { width: auto; }
+  .nav { display: flex; gap: 8px; margin: 16px 0; }
+  .nav button, .act { padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
+  .primary { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff; }
+  .busy .act, .busy .primary { opacity: .5; pointer-events: none; }
+  .muted { color: var(--muted); font-size: 13px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  pre { white-space: pre-wrap; margin: 6px 0; padding: 8px; background: #f9fafb; border-radius: 6px; font-size: 12px; }
+  .card { margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .card-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+  .badge { font-size: 12px; font-weight: 600; }
+  .badge.ok { color: var(--ok); }
+  .badge.bad { color: var(--bad); }
+  details { margin-top: 6px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 3px 0; border-bottom: 1px solid var(--line); }
+  td + td { text-align: right; white-space: nowrap; padding-left: 8px; }
+  .user { margin: 16px 0 4px auto; max-width: 85%; padding: 8px 12px; border-radius: 12px; background: #eff6ff; }
+  .tools { color: var(--muted); font-size: 12px; font-family: ui-monospace, monospace; }
+  .change { margin-top: 8px; padding: 8px; background: #f9fafb; border-radius: 6px; font-size: 14px; }
+  form.ask { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <h1>Antrenman koçu · model karşılaştırma</h1>
+    <div class="seg" id="models">
+      <button data-model="trained" class="on">Eğitilmiş</button>
+      <button data-model="base">Eğitimsiz</button>
+      <button data-model="gpt41mini">GPT-4.1 mini</button>
+    </div>
+    <p class="muted" id="gpt-note" hidden>GPT seçiliyken profil ve mesajlar OpenAI'ye gönderilir.</p>
+    <div class="seg" id="tabs">
+      <button data-tab="program" class="on">Program</button>
+      <button data-tab="chat">Koç sohbeti</button>
+    </div>
+  </header>
+
+  <main id="program">
+    <div class="options">
+      <label><input type="radio" name="mode" value="new" checked> Sıfırdan</label>
+      <label><input type="radio" name="mode" value="ready"> Hazır profil</label>
+    </div>
+    <select id="base" hidden></select>
+
+    <form id="wizard" novalidate>
+      <p class="muted" id="step-no"></p>
+      <fieldset>
+        <legend>Seni tanıyalım</legend>
+        <label>Cinsiyet</label>
+        <div class="options">
+          <label><input type="radio" name="gender" value="male" required> Erkek</label>
+          <label><input type="radio" name="gender" value="female" required> Kadın</label>
+        </div>
+        <label>Yaş</label><input type="number" name="age" min="18" max="65" required>
+        <label>Boy (cm)</label><input type="number" name="height_cm" min="145" max="210" required>
+        <label>Kilo (kg)</label><input type="number" name="weight_kg" min="40" max="180" step="0.1" required>
+        <label>Hedef kilo (kg, isteğe bağlı)</label><input type="number" name="target_weight_kg" min="40" max="180" step="0.1">
+      </fieldset>
+      <fieldset>
+        <legend>Hedefin</legend>
+        <label>Ne için antrenman yapıyorsun?</label><select name="goal" data-labels="goal" required></select>
+        <label>Antrenman seviyen</label><div class="options" data-radios="level" data-labels="level"></div>
+        <label>Öncelik vermek istediğin bölgeler</label><div class="options" data-checks="priority_areas" data-labels="area"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Antrenman koşulların</legend>
+        <label>Haftada kaç gün?</label>
+        <select name="days_per_week" required>
+          <option value="">Seçin</option><option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option>
+        </select>
+        <label>Bir antrenman ne kadar sürsün?</label>
+        <select name="session_minutes" required>
+          <option value="">Seçin</option><option value="30">30 dk</option><option value="45">45 dk</option>
+          <option value="60">60 dk</option><option value="75">75 dk</option><option value="90">90 dk</option>
+        </select>
+        <label>Nerede çalışıyorsun?</label><select name="equipment_access" data-labels="access" required></select>
+        <div id="items"><label>Elindeki ekipman</label><div class="options" data-checks="equipment_items" data-labels="items"></div></div>
+        <label>Sakatlık veya hassasiyet</label><div class="options" data-checks="injuries" data-labels="injury"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Birkaç ek bilgi (isteğe bağlı)</legend>
+        <label>Kardiyo</label><select name="cardio_preference" data-labels="cardio"></select>
+        <label>Günde kaç saat uyuyorsun?</label><input type="number" name="sleep_hours" min="4" max="10" step="0.5">
+        <label>Stres seviyen</label><select name="stress_level" data-labels="stress"></select>
+        <label>Seni ne motive ediyor?</label><input name="motivation">
+        <label>Daha önce spor yaptın mı?</label><input name="training_history">
+      </fieldset>
+      <fieldset>
+        <legend>Özet</legend>
+        <dl id="summary"></dl>
+        <div id="history"><h4>Geçmiş (modelin gördüğü hâliyle)</h4><pre></pre></div>
+      </fieldset>
+      <div class="nav">
+        <button type="button" id="back">Geri</button>
+        <button type="button" id="next" class="primary">İleri</button>
+        <button type="button" id="create" class="primary">Program oluştur</button>
+      </div>
+    </form>
+    <div id="program-results"></div>
+  </main>
+
+  <main id="chat" hidden>
+    <p class="muted" id="chat-context"></p>
+    <div id="messages"></div>
+  </main>
+  <form class="ask" id="ask" hidden>
+    <input id="message" placeholder="Koçuna bir şey sor" autocomplete="off">
+    <button class="act primary">Gönder</button>
+  </form>
+</div>
+
+<script>
+const MODEL_NAMES = { trained: "Eğitilmiş", base: "Eğitimsiz", gpt41mini: "GPT-4.1 mini" };
+const INTS = ["age", "height_cm", "days_per_week", "session_minutes"];
+const FLOATS = ["weight_kg", "target_weight_kg", "sleep_hours"];
+const LISTS = ["priority_areas", "equipment_items", "injuries"];
+const state = { model: "trained", base: null, profiles: {}, names: {}, labels: {}, step: 0, program: null, turns: [] };
+const $ = (s) => document.querySelector(s);
+const wizard = $("#wizard");
+const steps = [...wizard.querySelectorAll("fieldset")];
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const name = (id) => esc(state.names[id] || id);
+
+async function api(path, body) {
+  const res = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || res.statusText);
+  return data;
+}
+
+// ---- Görüşme ----
+function buildOptions() {
+  for (const el of wizard.querySelectorAll("[data-labels]")) {
+    const labels = state.labels[el.dataset.labels];
+    if (el.tagName === "SELECT") {
+      const empty = el.required ? "Seçin" : "Belirtmek istemiyorum";
+      el.innerHTML = `<option value="">${empty}</option>` + Object.entries(labels).map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+    } else {
+      const field = el.dataset.radios || el.dataset.checks;
+      const type = el.dataset.radios ? "radio" : "checkbox";
+      el.innerHTML = Object.entries(labels).map(([v, t]) =>
+        `<label><input type="${type}" name="${field}" value="${v}" ${type === "radio" ? "required" : ""}> ${t}</label>`).join("");
+    }
+  }
+}
+
+function readForm() {
+  const data = new FormData(wizard);
+  const p = {};
+  for (const k of LISTS) p[k] = data.getAll(k);
+  for (const [k, v] of data) {
+    if (LISTS.includes(k)) continue;
+    p[k] = v === "" ? null : INTS.includes(k) ? parseInt(v) : FLOATS.includes(k) ? parseFloat(v) : v;
+  }
+  return p;
+}
+
+function fillForm(p) {
+  wizard.reset();
+  for (const el of wizard.elements) {
+    if (!(el.name in p)) continue;
+    const v = p[el.name];
+    if (el.type === "checkbox") el.checked = (v || []).includes(el.value);
+    else if (el.type === "radio") el.checked = el.value === String(v);
+    else el.value = v ?? "";
+  }
+  toggleItems();
+}
+
+function toggleItems() {
+  $("#items").hidden = !["home", "minimal"].includes(wizard.equipment_access.value);
+}
+
+function go(i) {
+  state.step = i;
+  steps.forEach((s, k) => (s.hidden = k !== i));
+  $("#step-no").textContent = `Adım ${i + 1} / ${steps.length}`;
+  $("#back").disabled = i === 0;
+  $("#next").hidden = i === steps.length - 1;
+  $("#create").hidden = i !== steps.length - 1;
+  if (i === steps.length - 1) showSummary();
+}
+
+function stepValid(fieldset) {
+  for (const el of fieldset.elements) if (!el.reportValidity()) return false;
+  return true;
+}
+
+function showSummary() {
+  const p = readForm();
+  const L = state.labels;
+  const list = (xs, labels) => xs.map((x) => labels[x]).join(", ") || "yok";
+  const home = ["home", "minimal"].includes(p.equipment_access);
+  const rows = [
+    ["Cinsiyet, yaş", `${p.gender === "male" ? "Erkek" : "Kadın"}, ${p.age}`],
+    ["Boy, kilo", `${p.height_cm} cm, ${p.weight_kg} kg` + (p.target_weight_kg ? ` (hedef ${p.target_weight_kg} kg)` : "")],
+    ["Hedef", `${L.goal[p.goal]}, ${L.level[p.level]} seviye`],
+    ["Öncelik", list(p.priority_areas, L.area)],
+    ["Program", `haftada ${p.days_per_week} gün, ${p.session_minutes} dk`],
+    ["Ekipman", L.access[p.equipment_access] + (home ? `: ${list(p.equipment_items, L.items)}` : "")],
+    ["Sakatlık", list(p.injuries, L.injury)],
+  ];
+  $("#summary").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  $("#history").hidden = !state.base;
+  if (state.base) $("#history pre").textContent = state.profiles[state.base].history;
+}
+
+function setBase(id) {
+  state.base = id || null;
+  fillForm(id ? state.profiles[id].profile : {});
+  go(0);
+  resetChat();
+}
+
+// ---- Cevap kartları ----
+function setBusy(on) { document.body.classList.toggle("busy", on); }
+
+async function run(container, model, request, render) {
+  const box = document.createElement("div");
+  box.className = "card muted";
+  const t0 = Date.now();
+  const tick = () => (box.textContent = `${MODEL_NAMES[model]} cevap yazıyor… ${Math.round((Date.now() - t0) / 1000)} sn`);
+  tick();
+  const timer = setInterval(tick, 1000);
+  container.append(box);
+  box.scrollIntoView({ block: "nearest" });
+  setBusy(true);
+  try {
+    box.replaceWith(render(await request(), model));
+  } catch (e) {
+    box.textContent = `${MODEL_NAMES[model]}: ${e.message}`;
+  } finally {
+    clearInterval(timer);
+    setBusy(false);
+  }
+}
+
+function card(r, model) {
+  const el = document.createElement("div");
+  el.className = "card";
+  const badge = r.ok ? `<span class="badge ok">Kurallara uyuyor</span>`
+    : `<details class="badge bad"><summary>Kural hatası: ${r.errors.length}</summary><ul>${r.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></details>`;
+  el.innerHTML = `<div class="card-head"><span>${MODEL_NAMES[model]} · ${r.seconds} sn</span></div>${badge}`;
+  return el;
+}
+
+function rawDetails(r) {
+  return `<details><summary>Ham cevap</summary><pre>${esc(r.raw)}</pre></details>`;
+}
+
+function programCard(r, model) {
+  const el = card(r, model);
+  const p = r.json;
+  if (p && Array.isArray(p.days)) {
+    el.insertAdjacentHTML("beforeend", `
+      <h3>${esc(p.program_name)}</h3>
+      ${p.cycle_review ? `<p class="muted">${esc(p.cycle_review)}</p>` : ""}
+      ${p.days.map((d) => `<h4>${esc(d.day_label)}</h4><table>${(d.exercises || []).map((e) =>
+        `<tr><td>${name(e.exercise_id)}</td><td>${esc(e.sets)}×${esc(e.reps)}</td><td>${e.weight_kg ? esc(e.weight_kg) + " kg" : ""}</td></tr>`).join("")}</table>`).join("")}
+      ${(p.cardio_plan || []).map((c) => `<p class="muted">Kardiyo: ${name(c.cardio_exercise_id)}, ${esc(c.schedule_label)}, ${esc(c.duration_min)} dk</p>`).join("")}
+      <p>${esc(p.rationale)}</p>
+      ${(p.changes_from_previous || []).length ? `<ul>${p.changes_from_previous.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}`);
+  }
+  if (r.ok) {
+    const use = document.createElement("button");
+    use.className = "act";
+    use.textContent = "Sohbette bu programı kullan";
+    use.onclick = () => { state.program = { json: p, model }; showChatContext(); use.textContent = "Sohbette kullanılıyor"; };
+    el.append(use);
+  }
+  el.insertAdjacentHTML("beforeend", rawDetails(r));
+  return el;
+}
+
+// ---- Sohbet ----
+function resetChat() {
+  state.turns = [];
+  state.program = null;
+  $("#messages").innerHTML = "";
+  showChatContext();
+}
+
+function showChatContext() {
+  const who = state.base ? state.profiles[state.base].label : "sıfırdan profil";
+  const program = state.program ? `${MODEL_NAMES[state.program.model]} modelinin oluşturduğu program`
+    : state.base ? "profilin mevcut programı ve geçmişi" : "program yok, geçmiş yok";
+  $("#chat-context").textContent = `${who} · ${program}`;
+}
+
+function history(upto) {
+  return state.turns.slice(0, upto).flatMap((t) => {
+    const a = t.answers.find((r) => r.json && r.json.reply);
+    return a ? [{ role: "user", content: t.message }, { role: "assistant", content: a.json.reply }] : [];
+  });
+}
+
+function chatCard(r, model) {
+  const el = card(r, model);
+  const j = r.json || {};
+  if (r.tools.length) el.insertAdjacentHTML("beforeend", `<p class="tools">${r.tools.map((t) => esc(`${t.name} ${t.arguments}`)).join("<br>")}</p>`);
+  if (j.reply) el.insertAdjacentHTML("beforeend", `<p>${esc(j.reply)}</p>`);
+  for (const c of j.proposed_changes || []) {
+    const what = c.type === "swap_exercise" ? `${name(c.remove_exercise_id)} → ${name(c.add_exercise_id)}`
+      : `Günün yeni listesi: ${(c.next_exercise_ids || []).map(name).join(", ")}`;
+    el.insertAdjacentHTML("beforeend", `<div class="change">Öneri: ${what}<br><span class="muted">${esc(c.reason)}</span></div>`);
+  }
+  el.insertAdjacentHTML("beforeend", rawDetails(r));
+  return el;
+}
+
+function ask(i) {
+  const turn = state.turns[i];
+  const model = state.model;
+  const body = { model, profile: readForm(), base: state.base, message: turn.message, history: history(i), program: state.program?.json };
+  run(turn.box, model, () => api("/api/chat", body), (r, m) => { turn.answers.push(r); return chatCard(r, m); });
+}
+
+$("#ask").onsubmit = (e) => {
+  e.preventDefault();
+  const message = $("#message").value.trim();
+  if (!message) return;
+  if (!wizard.checkValidity()) return alert("Önce Program sekmesinde görüşmeyi doldur.");
+  const box = document.createElement("div");
+  const again = document.createElement("button");
+  again.className = "act";
+  again.textContent = "Bu soruyu seçili modelle tekrar sor";
+  box.innerHTML = `<div class="user">${esc(message)}</div>`;
+  $("#messages").append(box, again);
+  const i = state.turns.push({ message, answers: [], box }) - 1;
+  again.onclick = () => ask(i);
+  $("#message").value = "";
+  ask(i);
+};
+
+// ---- Başlangıç ----
+$("#models").onclick = (e) => {
+  if (!e.target.dataset.model) return;
+  state.model = e.target.dataset.model;
+  for (const b of $("#models").children) b.classList.toggle("on", b === e.target);
+  $("#gpt-note").hidden = state.model !== "gpt41mini";
+};
+$("#tabs").onclick = (e) => {
+  const tab = e.target.dataset.tab;
+  if (!tab) return;
+  for (const b of $("#tabs").children) b.classList.toggle("on", b === e.target);
+  $("#program").hidden = tab !== "program";
+  $("#chat").hidden = $("#ask").hidden = tab !== "chat";
+};
+for (const r of document.getElementsByName("mode")) {
+  r.onchange = () => { $("#base").hidden = r.value !== "ready"; setBase(r.value === "ready" ? $("#base").value : null); };
+}
+$("#base").onchange = () => setBase($("#base").value);
+wizard.equipment_access.onchange = toggleItems;
+$("#back").onclick = () => go(state.step - 1);
+$("#next").onclick = () => stepValid(steps[state.step]) && go(state.step + 1);
+$("#create").onclick = () => {
+  const body = { model: state.model, profile: readForm(), base: state.base };
+  run($("#program-results"), state.model, () => api("/api/program", body), programCard);
+};
+
+api("/api/setup").then((s) => {
+  state.names = s.names;
+  state.labels = s.labels;
+  for (const p of s.profiles) state.profiles[p.id] = p;
+  $("#base").innerHTML = s.profiles.map((p) => `<option value="${p.id}">${esc(p.label)}</option>`).join("");
+  buildOptions();
+  setBase(null);
+});
+</script>
+</body>
+</html>
