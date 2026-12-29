@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/mona-sans/wdth.css';
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@theme {
+  --font-sans: 'Mona Sans Variable', system-ui, sans-serif;
+  --color-ink: #141412;
+  --color-chalk: #f3f5f6;
+  --color-p15: #ffc629;
+  --color-p25: #d8232a;
+  --color-p5: #cfd5d8;
+}
+html, body, #root { height: 100%; }
+body { margin: 0; overflow-x: clip; background: var(--color-chalk); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.wide { font-stretch: 125%; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }

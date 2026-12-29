@@ -10,6 +10,12 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
+# --- Demo arayüzü (dist/ commit'e girer: demo Node olmadan açılır)
+demo/web/node_modules/
+
+# --- Demo kayıtları (içinde GPT çıktısı var, ASLA commit edilmez)
+demo/kayit/
+
 # --- macOS
 .DS_Store
 ._*

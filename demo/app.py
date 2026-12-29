@@ -6,12 +6,16 @@ Eğitilmiş ve eğitimsiz Gemma 4 E4B LM Studio'dan (localhost:1234), GPT-4.1 mi
 Hazır profiller test setinden alındı (eğitimde görülmedi); geçmişleri kendi tohumlarıyla yeniden üretilir.
 Sıfırdan profilde geçmiş yoktur: model yeni bir kullanıcıyla konuşur.
 Cevap metni yerel ses servisiyle (tts/tts_server.py, localhost:8000) ya da gpt-4o-mini-tts ile dinlenebilir.
+Her cevap ve ses demo/kayit/ altına yazılır; canlı çağrı başarısız olursa aynı sorunun kaydı gösterilir (recording.py).
 
-Kullanım: uv run python demo/app.py   →   http://localhost:7860
+Kullanım: uv run python demo/app.py               →   http://localhost:7860
+          uv run python demo/app.py --kayittan    →   hiç canlı çağrı yapmaz, yalnız kayıtları gösterir
 """
+import argparse
 import json
 import os
 import sys
+import time
 from datetime import date
 from functools import cache
 from pathlib import Path
@@ -21,8 +25,9 @@ import pandas as pd
 import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, Response
-from openai import OpenAI, OpenAIError
+from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
+from openai import OpenAI, OpenAIError, Timeout
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -36,6 +41,9 @@ from prompt_builder import (ACCESS_TR, AREA_TR, CARDIO_PREF_TR, GOAL_TR, INJURY_
 from sampler import AGE_RANGES  # noqa: E402
 from skeleton import ALL_EQUIPMENT, CARDIO_PATH, build_task, load_catalog  # noqa: E402
 from tools_exec import load_tools  # noqa: E402
+
+import pricing  # noqa: E402
+import recording  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 CATALOG = load_catalog()
@@ -61,11 +69,17 @@ OPTIONAL = {"target_weight_kg": None, "body_composition": None, "available_days"
             "category_tags": []}
 
 app = FastAPI()
+app.state.replay = False  # --kayittan
 
 
 @cache
 def client(provider: str):
-    return make_client(provider)
+    try:
+        made = make_client(provider)
+    except SystemExit as e:  # make_client anahtar yoksa programı kapatmak ister; demo açık kalmalı
+        raise HTTPException(503, str(e)) from e
+    # Bağlantı takılırsa dakikalarca beklemesin, kayda düşsün. Yerel modelin süresi olduğu gibi kalır.
+    return made.with_options(timeout=Timeout(60, connect=5), max_retries=1) if provider == "openai" else made
 
 
 @cache
@@ -118,18 +132,61 @@ def active_program(program: dict) -> dict:
     return {"name": program["program_name"], "created_at": date.today().isoformat(), "cycle_number": 1, "days": days}
 
 
+def apply_change(program: dict, change: dict) -> dict:
+    """Kullanıcının onayladığı öneriyi aktif programa işler. Yeni harekette kilo yoktur."""
+    def new(eid, old=None):
+        return {"exercise_id": eid, "name": NAMES[eid], "muscle_group": GROUPS[eid],
+                "sets": old["sets"] if old else 3, "reps": old["reps"] if old else 10}
+    days = []
+    for d in program["days"]:
+        if d["day_id"] == change["day_id"]:
+            old = {e["exercise_id"]: e for e in d["exercises"]}
+            if change["type"] == "swap_exercise":
+                rows = [new(change["add_exercise_id"], e) if e["exercise_id"] == change["remove_exercise_id"] else e
+                        for e in d["exercises"]]
+            else:
+                rows = [old.get(i) or new(i) for i in change["next_exercise_ids"]]
+            d = {**d, "exercises": rows}
+        days.append(d)
+    return {**program, "days": days}
+
+
+def live_or_recorded(key: list, context: dict | None, live, missing: str) -> tuple[dict, bytes | None]:
+    """`live()` → (veri, ses). Başarılıysa kaydeder; sunucu tarafında hata olursa aynı anahtarın kaydını döndürür."""
+    error = HTTPException(404, missing)
+    if not app.state.replay:
+        try:
+            data, audio = live()
+        except Exception as e:
+            if isinstance(e, HTTPException) and e.status_code < 500:
+                raise
+            error = e
+            print(f"Canlı çağrı olmadı, kayda bakılıyor: {getattr(e, 'detail', repr(e))}", flush=True)
+        else:
+            try:
+                recording.save(key, context, data, audio)
+            except OSError as e:  # kayıt yazılamazsa cevap yine gösterilir
+                print(f"❌ Kayıt yazılamadı: {e}", flush=True)
+            return data, audio
+    found = recording.find(key, context)
+    if not found:
+        raise error
+    return found
+
+
+def priced(data: dict, provider: str) -> dict:
+    """Maliyet kaydedilmez, her seferinde ölçümden hesaplanır: fiyat dosyası değişirse kayıtlar da yeni fiyatı gösterir."""
+    return {**{k: v for k, v in data.items() if k != "calls"}, "cost": pricing.answer_cost(data["calls"], provider)}
+
+
 def result(out: dict) -> dict:
     last = out["calls"][-1]
     if not last["ok"]:
         raise HTTPException(502, f"Model cevap vermedi ({last['error']})")
     return {"ok": out["validation"]["ok"], "errors": out["validation"]["errors"],
             "seconds": round(sum(c["total_s"] for c in out["calls"]), 1),
-            "json": extract_json(last["content"])[0], "raw": last["content"]}
-
-
-@app.get("/")
-def index():
-    return FileResponse(HERE / "index.html")
+            "json": extract_json(last["content"])[0], "raw": last["content"],
+            "calls": [{"total_s": c["total_s"], "usage": c.get("usage")} for c in out["calls"]]}
 
 
 @app.get("/api/setup")
@@ -138,49 +195,89 @@ def setup():
     for p in PROFILES.values():
         ctx, _ = context(p["profile"], p["id"])
         profiles.append({"id": p["id"], "label": p["label"], "profile": p["profile"],
-                         "history": cycle_block(ctx, CATALOG)})
+                         "history": cycle_block(ctx, CATALOG), "active_program": ctx["training"]["active_program"]})
     labels = {"goal": GOAL_TR, "level": LEVEL_TR, "access": ACCESS_TR, "items": ITEM_TR, "injury": INJURY_TR,
               "area": AREA_TR, "cardio": CARDIO_PREF_TR, "stress": STRESS_TR}
-    return {"profiles": profiles, "names": {**NAMES, **CARDIO_NAMES}, "labels": labels}
+    return {"profiles": profiles, "names": {**NAMES, **CARDIO_NAMES}, "labels": labels, "cost": pricing.setup()}
 
 
 @app.post("/api/program")
 def program(req: dict):
-    model = SETTINGS[req["model"]]
-    profile = complete(req["profile"], req.get("base"))
-    ctx, spec = context(profile, req.get("base"))
-    task = build_task(profile, CATALOG, seed=spec["seed"], performance=loads_input(ctx, spec["quality"]))
-    messages = build_t1(profile, ctx, task, CATALOG)["student_messages"]
-    out = run_t1(client(model["provider"]), model, {"messages": messages}, {"spec": spec, "task": task}, CATALOG)
-    return result(out)
+    model, base = SETTINGS[req["model"]], req.get("base")
+    profile = complete(req["profile"], base)
+
+    def live():
+        ctx, spec = context(profile, base)
+        task = build_task(profile, CATALOG, seed=spec["seed"], performance=loads_input(ctx, spec["quality"]))
+        messages = build_t1(profile, ctx, task, CATALOG)["student_messages"]
+        out = run_t1(client(model["provider"]), model, {"messages": messages}, {"spec": spec, "task": task}, CATALOG)
+        r = result(out)
+        return {**r, "active_program": active_program(r["json"]) if r["ok"] else None}, None
+
+    data, _ = live_or_recorded(["program", req["model"], base, profile], None, live, "Bu profil için kayıtlı program yok.")
+    return priced(data, model["provider"])
+
+
+@app.post("/api/apply")
+def apply(req: dict):
+    try:
+        new = apply_change(req["active_program"], req["change"])
+    except KeyError as e:
+        raise HTTPException(422, f"Katalogda olmayan hareket: {e}") from e
+    if new == req["active_program"]:  # gün ya da çıkarılacak hareket programda yok (ör. öneri daha önce uygulandı)
+        raise HTTPException(422, "Öneri programda bir şey değiştirmiyor")
+    return new
 
 
 @app.post("/api/chat")
 def chat(req: dict):
-    model = SETTINGS[req["model"]]
-    profile = complete(req["profile"], req.get("base"))
-    ctx, spec = context(profile, req.get("base"))
-    if req.get("program"):
-        ctx["training"]["active_program"] = active_program(req["program"])
-    history = req.get("history", [])
-    prompt = build_t2(profile, ctx, req["message"], history, catalog=CATALOG, seed=spec["seed"])
-    item = {"spec": {**spec, "category": "serbest", "force_variants": NORMAL_TOOLS}, "ctx": ctx, "prompt": prompt,
-            "question": {"message": req["message"], "history": history}}
-    out = run_t2(client(model["provider"]), model, {"messages": prompt["student_messages"]}, item, TOOLS)
-    calls = out["calls"][0].get("tool_calls") or []
-    return {**result(out), "tools": [{"name": c["function"]["name"], "arguments": c["function"]["arguments"]}
-                                     for c in calls]}
+    model, base = SETTINGS[req["model"]], req.get("base")
+    profile = complete(req["profile"], base)
+    history, program = req.get("history", []), req.get("active_program")
+
+    def live():
+        ctx, spec = context(profile, base)
+        if program:
+            ctx["training"]["active_program"] = program
+        prompt = build_t2(profile, ctx, req["message"], history, catalog=CATALOG, seed=spec["seed"])
+        item = {"spec": {**spec, "category": "serbest", "force_variants": NORMAL_TOOLS}, "ctx": ctx, "prompt": prompt,
+                "question": {"message": req["message"], "history": history}}
+        out = run_t2(client(model["provider"]), model, {"messages": prompt["student_messages"]}, item, TOOLS)
+        calls = out["calls"][0].get("tool_calls") or []
+        return {**result(out), "tools": [{"name": c["function"]["name"], "arguments": c["function"]["arguments"]}
+                                         for c in calls]}, None
+
+    data, _ = live_or_recorded(["chat", req["model"], base, profile, recording.words(req["message"])],
+                               {"history": history, "days": program["days"] if program else None}, live,
+                               "Bu sorunun kaydı yok. Kayıttan modunda yalnız kaydedilmiş sorular cevaplanır.")
+    return priced(data, model["provider"])
 
 
 @app.post("/api/speech")
 def speech(req: dict):
-    model, voice, speed = VOICES[req["engine"]]
-    try:
-        audio = speech_client(req["engine"]).audio.speech.create(model=model, voice=voice, input=req["text"], speed=speed)
-    except OpenAIError as e:
-        raise HTTPException(502, f"Ses üretilemedi ({type(e).__name__})") from e
-    return Response(audio.content, media_type="audio/mpeg")
+    engine, text = req["engine"], req["text"]
+    model, voice, speed = VOICES[engine]
+
+    def live():
+        t0 = time.perf_counter()
+        try:
+            audio = speech_client(engine).audio.speech.create(model=model, voice=voice, input=text, speed=speed).content
+        except OpenAIError as e:
+            raise HTTPException(502, f"Ses üretilemedi ({type(e).__name__})") from e
+        return {"seconds": time.perf_counter() - t0}, audio
+
+    data, audio = live_or_recorded(["speech", engine, text], None, live, "Bu sesin kaydı yok.")
+    tl = pricing.cloud_speech_tl(len(text)) if engine == "openai" else dict.fromkeys(pricing.PERIODS, pricing.local_tl(data["seconds"]))
+    return Response(audio, media_type="audio/mpeg",
+                    headers={"X-Seconds": f"{data['seconds']:.2f}", "X-Recorded-At": data.get("recorded_at", ""),
+                             **{f"X-Cost-{p}": f"{v:.6f}" for p, v in tl.items()}})
+
+
+app.mount("/", StaticFiles(directory=HERE / "web" / "dist", html=True))  # derlenmiş arayüz; API yollarından sonra gelmeli
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Model karşılaştırma demosu")
+    ap.add_argument("--kayittan", action="store_true", help="canlı çağrı yapma, yalnız demo/kayit/ altındaki kayıtları göster")
+    app.state.replay = ap.parse_args().kayittan
     uvicorn.run(app, host="127.0.0.1", port=7860)

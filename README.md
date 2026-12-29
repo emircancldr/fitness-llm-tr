@@ -117,18 +117,26 @@ uv run python cost/cost_model.py                  # maliyet tabloları, kayıtl�
 
 ### Model karşılaştırma demosu
 
-Aynı profil ve aynı soru eğitilmiş modele, eğitim öncesi modele ve GPT-4.1 mini'ye sorulur; cevap, süre ve kural denetimi
-alt alta görülür. Profil sıfırdan girilebilir ya da test setinden üç hazır profil (geçmiş kayıtlarıyla) seçilebilir.
-Program gerekçesi ve sohbet cevabı yerel ses servisiyle (yazgı-tts-1 + düzeltici) ya da gpt-4o-mini-tts ile dinlenebilir.
-Arayüzü de aynı sunucu verir, ayrı bir derleme adımı yoktur.
+Aynı profil ve aynı soru eğitilmiş modele, eğitim öncesi modele ve GPT-4.1 mini'ye sorulur. Solda cevap, çağrılan araçlar ve kural
+denetimi, sağda o cevabın maliyeti görünür. Modelin önerdiği program değişikliği onaylanınca programa işlenir.
+
+![Eğitilmiş modelin cevabı ve maliyeti](docs/figures/09_demo.png)
+
+*Ekrandaki cevap ve süre gerçektir, üç denemeden elle seçildi. Bulut sütunu ortalamadır.*
+
+- **Profil:** test setinden üç hazır profil (geçmiş kayıtlarıyla) ya da sıfırdan girilen bir profil.
+- **Maliyet:** yerelde ölçülen süre × 70 W × elektrik tarifesi, bulutta token sayısı × liste fiyatı. Henüz sorulmamış modelin yanında ortalama yazar.
+- **Ses:** sohbet cevabı ve program gerekçesi yerel sesle (yazgı-tts-1 + düzeltici) ya da gpt-4o-mini-tts ile dinlenebilir.
+- **Kayıt:** her cevap ve ses `demo/kayit/` klasörüne yazılır, git'e girmez. Canlı çağrı başarısız olursa aynı sorunun kaydı, tarihi yazılarak
+  gösterilir. `--kayittan` seçeneği hiç canlı çağrı yapmaz.
 
 Gerekenler:
 
 - LM Studio'da `gemma-4-e4b-fitness-tr-mlx` (eğitilmiş) ve `gemma-4-e4b-base-mlx` (eğitim öncesi) adlı iki model.
   İkisi 16 GB belleğe birlikte sığmaz: Developer ayarlarında "JIT models auto-evict" açık kalmalı, böylece istenen model
   yüklenip öteki boşaltılır. İki modelin de Context Length değeri 16384 olmalı.
-- GPT-4.1 mini ve bulut sesi için `.env` içinde `OPENAI_API_KEY`. GPT seçiliyken profil ve mesajlar, "GPT sesiyle dinle"
-  denince de okunacak metin OpenAI'ye gönderilir.
+- GPT-4.1 mini ve bulut sesi için `.env` içinde `OPENAI_API_KEY`. GPT seçiliyken profil ve mesajlar, "GPT sesi"
+  seçilince de okunacak metin OpenAI'ye gönderilir.
 
 Son iki komut açık kalır, ayrı terminallerde çalıştırılır:
 
@@ -138,7 +146,10 @@ uv run python tts/tts_server.py     # ses servisi, port 8000
 uv run python demo/app.py           # demo, http://localhost:7860
 ```
 
-Model değiştirildiğinde ilk cevap, modelin yüklenmesi kadar geç gelir.
+İnternet yokken `uv run` yerine `uv run --no-sync` yaz: `uv run` paketleri internetten denetler, bağlantı yoksa başlamaz.
+
+Model değiştirildiğinde ilk cevap, modelin yüklenmesi kadar geç gelir. Arayüz derlenmiş olarak repodadır, Node gerekmez.
+Arayüzü değiştirmek için: `cd demo/web && npm ci && npm run build`.
 
 ## Baştan üretmek
 
@@ -209,6 +220,7 @@ Karşılaştırma raporu ve sonuç tabloları: [eval/results/](eval/results/)
 
 - **Eğitim verisinin tamamı sentetiktir.** Profiller, antrenman geçmişleri ve mesajlar üretilmiştir, gerçek kullanıcı verisi yoktur.
 - **İki servis de varsayılan olarak yalnız kendi bilgisayarından erişilebilir.** Ses servisi okuduğu metni kaydetmez.
+- **Demo sorulan soruları, profili ve cevapları bilgisayara kaydeder.** Silmek için `demo/kayit/` klasörünü sil.
 - **Gerçek veriyle kullanmadan önce LM Studio'nun günlük ayarını kontrol et.** Ayrıntılı günlük açıksa mesaj metinleri diske yazılır.
 - Bulut modellerinin çıktıları eğitimde kullanılmadı ve paylaşılmıyor. Yalnız özet ölçümler var.
 
@@ -230,7 +242,8 @@ Karşılaştırma raporu ve sonuç tabloları: [eval/results/](eval/results/)
 ## Lisans ve atıf
 
 © 2026 **Emircan Çaldır**. Kod [Apache 2.0](LICENSE) ile lisanslıdır: ticari işler dahil kullanabilir, değiştirebilir ve dağıtabilirsin. Kodu veya ondan türettiğin bir
-çalışmayı dağıtırken telif satırını ve [NOTICE](NOTICE) dosyasındaki atfı korumalısın.
+çalışmayı dağıtırken telif satırını ve [NOTICE](NOTICE) dosyasındaki atfı korumalısın. Demo arayüzündeki üçüncü taraf bileşenler kendi
+lisanslarıyla gelir, listesi aynı dosyada.
 
 Bir yazıda, sunumda veya üründe yararlandıysan şöyle atıf yapabilirsin:
 
@@ -249,4 +262,5 @@ Bir yazıda, sunumda veya üründe yararlandıysan şöyle atıf yapabilirsin:
 - **Öğretmen modeller:** DeepSeek V4.1 Flash (MIT), Gemma 4 31B (Apache 2.0), GLM-5.3 (Z.AI, GLM-5.3 License). Hakem: Qwen3.8 (Qwen Community License)
 - **Ses:** [yazgı-tts-1](https://huggingface.co/erkamk/yazgi-tts-1) (Erkam Kavak, Apache 2.0). Eğitim verisi atıfları model sayfasındaki NOTICE ve
   ATTRIBUTION.md dosyalarında
+- **Demo arayüzü:** Liquid Glass UI (Bilal Abdullah Gürşen, MIT) ve Mona Sans yazı tipi (GitHub, SIL OFL 1.1)
 - **Altyapı:** öğretmen modellere erişim için SSB EVREN, eğitim için [mlx-lm](https://github.com/ml-explore/mlx-lm)

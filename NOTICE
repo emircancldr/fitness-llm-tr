@@ -4,3 +4,15 @@ https://github.com/emircancldr/fitness-llm-tr
 
 This product includes software developed by Emircan Çaldır as part of the fitness-llm-tr project.
 Bu ürün, Emircan Çaldır'ın fitness-llm-tr projesi kapsamında geliştirdiği yazılımı içerir.
+
+---
+The demo interface (demo/web) includes third-party components. Full license texts: demo/web/public/LICENSES.txt
+Demo arayüzü (demo/web) üçüncü taraf bileşenler içerir. Lisans metinlerinin tamamı: demo/web/public/LICENSES.txt
+
+- Liquid Glass UI, Copyright (c) 2026 Bilal Abdullah Gürşen, MIT License (demo/web/src/components/liquid-glass)
+- Mona Sans, Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans),
+  with Reserved Font Name "Mona", SIL Open Font License 1.1
+- React, React DOM and Scheduler, Copyright (c) Meta Platforms, Inc. and affiliates, MIT License
+- UI SDK (@ui-sdk/core, @ui-sdk/react), Apache License 2.0
+- Hugeicons Free Icons, Copyright (c) 2025 Hugeicons, MIT License
+- Tailwind CSS, Copyright (c) Tailwind Labs, Inc., MIT License
